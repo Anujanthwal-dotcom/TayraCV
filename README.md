@@ -32,15 +32,15 @@
 ## Installation
 
 ```bash
-npm install tayra
+npm install tayra-cv
 # or
-pnpm add tayra
+pnpm add tayra-cv
 ```
 
 On Linux desktops where you want `cv.imshow()` / GTK3 windows, set `TAYRA_GUI=1`:
 
 ```bash
-TAYRA_GUI=1 npm install tayra
+TAYRA_GUI=1 npm install tayra-cv
 ```
 
 ---
@@ -59,7 +59,7 @@ import {
   GaussianBlurAsync,
   CannyAsync,
   imencodeAsync,
-} from 'tayra';
+} from 'tayra-cv';
 
 using img = new Mat(240, 320, CV_8UC3, [20, 40, 60]);
 img.rectangle([40, 40, 140, 120], [0, 200, 255], FILLED);
@@ -83,7 +83,7 @@ import cv, {
   CAP_PROP_FOURCC,
   CAP_PROP_FRAME_WIDTH,
   CAP_PROP_FRAME_HEIGHT,
-} from 'tayra';
+} from 'tayra-cv';
 
 const backend = process.platform === 'linux' ? CAP_V4L2 : CAP_ANY;
 using cap = new VideoCapture(0, backend);
@@ -104,7 +104,7 @@ if (cap.isOpened()) {
 ### 4D DNN Blobs & Non-Maximum Suppression
 
 ```ts
-import cv, { CV_8UC3, Mat } from 'tayra';
+import cv, { CV_8UC3, Mat } from 'tayra-cv';
 
 using img = new Mat(256, 256, CV_8UC3, [120, 160, 200]);
 using blob = cv.dnn.blobFromImage(img, 1 / 255, [224, 224], [0, 0, 0], true);

@@ -1,6 +1,6 @@
 # API Reference
 
-Every module below can be imported via named exports (`import { Mat, Canny } from 'tayra'`) or via the default Python-style namespace (`import cv from 'tayra'`). Most image and reduction operations have both standalone functions and `Mat` methods, plus `*Async()` libuv worker variants.
+Every module below can be imported via named exports (`import { Mat, Canny } from 'tayra-cv'`) or via the default Python-style namespace (`import cv from 'tayra-cv'`). Most image and reduction operations have both standalone functions and `Mat` methods, plus `*Async()` libuv worker variants.
 
 ---
 
@@ -14,7 +14,7 @@ import cv, {
   Mat,
   TERM_CRITERIA_COUNT,
   TERM_CRITERIA_EPS,
-} from 'tayra';
+} from 'tayra-cv';
 
 using a = new Mat(4, 4, CV_32FC1, 2.0);
 using b = new Mat(4, 4, CV_32FC1, 3.0);
@@ -56,7 +56,7 @@ Additional exports: `split`, `merge`, `hconcat`, `vconcat`, `flip`, `rotate`, `t
 ## 2. Image Codecs (`src/cv.ts`)
 
 ```ts
-import cv, { CV_8UC3, IMREAD_GRAYSCALE, IMWRITE_JPEG_QUALITY, Mat } from 'tayra';
+import cv, { CV_8UC3, IMREAD_GRAYSCALE, IMWRITE_JPEG_QUALITY, Mat } from 'tayra-cv';
 
 using img = new Mat(60, 80, CV_8UC3, [50, 100, 200]);
 
@@ -99,7 +99,7 @@ import cv, {
   RETR_EXTERNAL,
   THRESH_BINARY,
   THRESH_OTSU,
-} from 'tayra';
+} from 'tayra-cv';
 
 using canvas = Mat.zeros(160, 240, CV_8UC3);
 canvas
@@ -145,7 +145,7 @@ Additional exports: `resize`, `getRotationMatrix2D`, `warpAffine`, `warpPerspect
 ## 4. Features2D & FLANN (`src/features2d.ts`)
 
 ```ts
-import cv, { CV_8UC1, FILLED, Mat, NORM_HAMMING, RANSAC } from 'tayra';
+import cv, { CV_8UC1, FILLED, Mat, NORM_HAMMING, RANSAC } from 'tayra-cv';
 
 using img1 = Mat.zeros(200, 200, CV_8UC1);
 img1.rectangle([30, 30, 60, 40], 220, FILLED).circle([130, 110], 25, 200, 3);
@@ -187,7 +187,7 @@ Also available: `AKAZE`, `BRISK`, `FastFeatureDetector`, `AgastFeatureDetector`,
 ## 5. Camera Calibration, Pose & Stereo (`src/calib3d.ts`)
 
 ```ts
-import cv, { CV_64FC1, CV_8UC1, FILLED, INTER_LINEAR, CV_32FC1, Mat, type Point3f } from 'tayra';
+import cv, { CV_64FC1, CV_8UC1, FILLED, INTER_LINEAR, CV_32FC1, Mat, type Point3f } from 'tayra-cv';
 
 using K = Mat.fromBuffer(3, 3, CV_64FC1, new Float64Array([500, 0, 160, 0, 500, 120, 0, 0, 1]));
 using dist = Mat.zeros(1, 5, CV_64FC1);
@@ -231,7 +231,7 @@ Also available: `findChessboardCorners`, `drawChessboardCorners`, `calibrateCame
 ## 6. Object Detection & ArUco (`src/objdetect.ts`)
 
 ```ts
-import cv, { BORDER_CONSTANT, COLOR_GRAY2BGR, CV_8UC1, Mat } from 'tayra';
+import cv, { BORDER_CONSTANT, COLOR_GRAY2BGR, CV_8UC1, Mat } from 'tayra-cv';
 
 // ArUco marker generation + async detection
 const dict = cv.aruco.getPredefinedDictionary(cv.aruco.DICT_5X5_50);
@@ -271,7 +271,7 @@ console.log('Faces:', faces.length);
 ## 7. Computational Photography (`src/photo.ts`)
 
 ```ts
-import cv, { CV_8UC1, CV_8UC3, FILLED, INPAINT_TELEA, Mat } from 'tayra';
+import cv, { CV_8UC1, CV_8UC3, FILLED, INPAINT_TELEA, Mat } from 'tayra-cv';
 
 using src = new Mat(64, 64, CV_8UC3, [100, 140, 180]);
 src.circle([32, 32], 12, [40, 200, 90], FILLED);
@@ -295,7 +295,7 @@ Also available: `fastNlMeansDenoisingColored`, `edgePreservingFilter`, `decolor`
 ## 8. Optical Flow, Background Subtraction & Tracking (`src/video.ts`)
 
 ```ts
-import cv, { CV_32FC1, CV_8UC1, FILLED, Mat } from 'tayra';
+import cv, { CV_32FC1, CV_8UC1, FILLED, Mat } from 'tayra-cv';
 
 using f1 = Mat.zeros(64, 64, CV_8UC1);
 f1.rectangle([16, 16, 16, 16], 255, FILLED);
@@ -330,7 +330,7 @@ Also available: `createBackgroundSubtractorKNN`, `findTransformECC`, `CamShift`,
 ## 9. Video I/O & HighGUI (`src/videoio.ts`, `src/highgui.ts`)
 
 ```ts
-import cv, { CV_8UC3, Mat, VideoCapture, VideoWriter } from 'tayra';
+import cv, { CV_8UC3, Mat, VideoCapture, VideoWriter } from 'tayra-cv';
 
 const fourcc = VideoWriter.fourcc('M', 'J', 'P', 'G');
 using writer = new VideoWriter('clip.avi', fourcc, 15, [64, 48]);
@@ -357,7 +357,7 @@ See [Video & USB Cameras](./video-and-cameras.md) for live USB/V4L2 camera captu
 ## 10. Machine Learning (`src/ml.ts`)
 
 ```ts
-import cv, { CV_32FC1, CV_32SC1, Mat } from 'tayra';
+import cv, { CV_32FC1, CV_32SC1, Mat } from 'tayra-cv';
 
 using samples = Mat.fromBuffer(
   4,
@@ -385,7 +385,7 @@ Models in `cv.ml`: `SVM`, `KNearest`, `RTrees`, `DTrees`, `Boost`, `ANN_MLP`, `L
 ## 11. Panorama Stitching (`src/stitching.ts`)
 
 ```ts
-import cv, { STITCHER_OK, STITCHER_PANORAMA } from 'tayra';
+import cv, { STITCHER_OK, STITCHER_PANORAMA } from 'tayra-cv';
 
 using img1 = cv.imread('left.jpg');
 using img2 = cv.imread('right.jpg');
@@ -405,7 +405,7 @@ if (img1 && img2) {
 ## 12. Deep Neural Networks (`src/dnn.ts`)
 
 ```ts
-import cv, { CV_8UC3, Mat } from 'tayra';
+import cv, { CV_8UC3, Mat } from 'tayra-cv';
 
 using img = new Mat(64, 64, CV_8UC3, [120, 160, 200]);
 

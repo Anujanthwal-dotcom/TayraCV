@@ -13,15 +13,15 @@
 Default Linux prebuilds are compiled headless (`TAYRA_HEADLESS=1`: no GTK3, X11, Wayland, or `libdc1394` runtime dependencies):
 
 ```bash
-npm install tayra
+npm install tayra-cv
 # or
-pnpm add tayra
+pnpm add tayra-cv
 ```
 
 Verify the native addon loads and inspect capabilities:
 
 ```bash
-node -e "import('tayra').then(({ default: cv }) => console.log({ version: cv.opencvVersion, hasHighgui: cv.hasHighgui }))"
+node -e "import('tayra-cv').then(({ default: cv }) => console.log({ version: cv.opencvVersion, hasHighgui: cv.hasHighgui }))"
 ```
 
 ### Linux Desktop GUI (`imshow` / Windows)
@@ -29,7 +29,7 @@ node -e "import('tayra').then(({ default: cv }) => console.log({ version: cv.ope
 Pass `TAYRA_GUI=1` during installation so `scripts/install.mjs` selects the `-gui` Linux prebuild (requires runtime GTK3 shared libraries) or compiles OpenCV with `-DWITH_GTK=ON`:
 
 ```bash
-TAYRA_GUI=1 npm install tayra
+TAYRA_GUI=1 npm install tayra-cv
 # or force local install script
 TAYRA_GUI=1 TAYRA_FORCE_INSTALL=1 node scripts/install.mjs
 ```
@@ -38,10 +38,10 @@ TAYRA_GUI=1 TAYRA_FORCE_INSTALL=1 node scripts/install.mjs
 
 ```bash
 # Host prebuild .tar.gz archives + SHA256SUMS.txt on an internal mirror
-TAYRA_PREBUILD_MIRROR="https://artifacts.internal.example.com/tayra/v0.1.0" npm install tayra
+TAYRA_PREBUILD_MIRROR="https://artifacts.internal.example.com/tayra/v0.1.2" npm install tayra-cv
 
 # Skip install-time download/compile (e.g. multi-stage Docker COPY)
-TAYRA_SKIP_INSTALL=1 npm install tayra
+TAYRA_SKIP_INSTALL=1 npm install tayra-cv
 
 # Point directly to a custom binary at runtime
 TAYRA_PREBUILD_PATH="/opt/native/tayra.node" node dist/app.js
@@ -91,7 +91,7 @@ import cv, {
   imreadAsync,
   CannyAsync,
   imencodeAsync,
-} from 'tayra';
+} from 'tayra-cv';
 
 const img = await imreadAsync('input.jpg');
 if (!img) {
@@ -110,7 +110,7 @@ try {
 ### CommonJS
 
 ```cjs
-const { default: cv, Mat, CV_8UC3, imencode } = require('tayra');
+const { default: cv, Mat, CV_8UC3, imencode } = require('tayra-cv');
 
 const mat = new Mat(100, 100, CV_8UC3, [0, 128, 255]);
 const [ok, jpg] = imencode('.jpg', mat);

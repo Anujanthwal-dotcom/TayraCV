@@ -40,7 +40,7 @@ import {
   GaussianBlur,
   Canny,
   imencode,
-} from 'tayra';
+} from 'tayra-cv';
 
 using img = new Mat(240, 320, CV_8UC3, [20, 40, 60]);
 img.rectangle([40, 40, 120, 100], [0, 220, 255], FILLED);

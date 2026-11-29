@@ -12,7 +12,7 @@ import {
   CV_32FC1,
   type MatShape,
   type TypedArray,
-} from 'tayra';
+} from 'tayra-cv';
 
 // Blank, constant, identity, and filled matrices
 const empty = new Mat();
@@ -34,7 +34,7 @@ const matTyped = Mat.fromTypedArray(3, 3, CV_8UC1, bytes);
 `Mat.shape` handles grayscale 2D images, multi-channel 2D images, and N-dimensional tensors such as 4D DNN blobs:
 
 ```ts
-import cv, { Mat, CV_8UC1, CV_8UC3 } from 'tayra';
+import cv, { Mat, CV_8UC1, CV_8UC3 } from 'tayra-cv';
 
 const gray = Mat.zeros(48, 64, CV_8UC1);
 console.log(gray.dims, gray.shape, gray.dtype); // 2, [48, 64], 'uint8'
@@ -52,7 +52,7 @@ console.log(blob.dims, blob.shape, blob.dtype); // 4, [1, 3, 16, 20], 'float32'
 ## 3. Pixel Access, ROIs, Reshaping, and Buffer Extraction
 
 ```ts
-import { Mat, CV_8UC1, CV_8UC3, CV_32FC1 } from 'tayra';
+import { Mat, CV_8UC1, CV_8UC3, CV_32FC1 } from 'tayra-cv';
 
 // Pixel reads & in-place writes
 const bgr = Mat.zeros(4, 5, CV_8UC3);
@@ -79,7 +79,7 @@ console.log({ pixel, isFloat32: typed instanceof Float32Array, rowShape: rowVec.
 Every `Mat` and stateful wrapper implements `.release()` and `[Symbol.dispose]()`. Use `using` or `try`/`finally` in request handlers and frame loops:
 
 ```ts
-import { Mat, CV_8UC3, COLOR_BGR2GRAY, cvtColor, imencode } from 'tayra';
+import { Mat, CV_8UC3, COLOR_BGR2GRAY, cvtColor, imencode } from 'tayra-cv';
 
 export function pngThumbnail(bgr: Mat, width: number, height: number): Buffer {
   using resized = bgr.resize([width, height]);
@@ -106,7 +106,7 @@ try {
 CPU-intensive calls execute on libuv worker threads via `*Async()`. Stateful wrappers (`VideoCapture`, `VideoWriter`, `BackgroundSubtractor`, `CascadeClassifier`, `Stitcher`, `dnn.Net`) hold an internal `std::shared_ptr<State>` captured by the background worker, so dropping a JS wrapper reference before `await` completes cannot cause use-after-free:
 
 ```ts
-import cv, { CV_8UC1, FILLED, Mat } from 'tayra';
+import cv, { CV_8UC1, FILLED, Mat } from 'tayra-cv';
 
 // Safe even if the BackgroundSubtractor wrapper goes out of scope immediately
 function detectMotionOnce(frame: Mat): Promise<Mat> {
@@ -127,7 +127,7 @@ console.log('Foreground pixels:', fg.countNonZero());
 ```ts
 // worker-pool.ts
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
-import cv, { CV_8UC3 } from 'tayra';
+import cv, { CV_8UC3 } from 'tayra-cv';
 
 if (isMainThread) {
   const results = await Promise.all(

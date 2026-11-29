@@ -15,7 +15,7 @@ for f in /sys/class/video4linux/video*/name; do echo "$f: $(cat "$f")"; done
 Probe openable cameras cleanly in TypeScript:
 
 ```ts
-import { VideoCapture, CAP_ANY, CAP_PROP_FRAME_WIDTH, CAP_PROP_FRAME_HEIGHT } from 'tayra';
+import { VideoCapture, CAP_ANY, CAP_PROP_FRAME_WIDTH, CAP_PROP_FRAME_HEIGHT } from 'tayra-cv';
 
 for (let idx = 0; idx < 8; idx++) {
   using cap = new VideoCapture(idx, CAP_ANY);
@@ -44,7 +44,7 @@ import {
   CAP_PROP_FRAME_WIDTH,
   CAP_PROP_FRAME_HEIGHT,
   CAP_PROP_FPS,
-} from 'tayra';
+} from 'tayra-cv';
 
 const backend = process.platform === 'linux' ? CAP_V4L2 : CAP_ANY;
 using cap = new VideoCapture(1, backend);
@@ -69,7 +69,7 @@ console.log({
 Passing explicit OpenCV capture parameters (`cv::VideoCapture::open(index, apiPref, params)`) is also supported:
 
 ```ts
-import { VideoCapture, CAP_V4L2, CAP_PROP_CONVERT_RGB } from 'tayra';
+import { VideoCapture, CAP_V4L2, CAP_PROP_CONVERT_RGB } from 'tayra-cv';
 
 using cap = new VideoCapture(0, CAP_V4L2, [CAP_PROP_CONVERT_RGB, 1]);
 ```
@@ -88,7 +88,7 @@ import cv, {
   CAP_PROP_FRAME_HEIGHT,
   FONT_HERSHEY_SIMPLEX,
   LINE_AA,
-} from 'tayra';
+} from 'tayra-cv';
 
 using cap = new VideoCapture(1, CAP_V4L2);
 cap.set(CAP_PROP_FOURCC, VideoWriter.fourcc('M', 'J', 'P', 'G'));
@@ -143,7 +143,7 @@ printf "1\n" | pnpm exec tsx examples/11-usb-camera.ts --frames 5 --headless
 ## 5. Recording Video to `.avi` (`VideoWriter`)
 
 ```ts
-import { VideoWriter, Mat, CV_8UC3, FILLED } from 'tayra';
+import { VideoWriter, Mat, CV_8UC3, FILLED } from 'tayra-cv';
 
 using writer = new VideoWriter(
   'recording.avi',
