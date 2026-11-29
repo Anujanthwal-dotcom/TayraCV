@@ -2,7 +2,7 @@
 #include "common/instance_data.hpp"
 #include "core/mat_wrap.hpp"
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -569,7 +569,7 @@ bool IsMat(Napi::Env env, Napi::Value val) {
   if (!val.IsObject()) {
     return false;
   }
-  auto* data = env.GetInstanceData<TayraInstanceData>();
+  auto* data = env.GetInstanceData<TayraCVInstanceData>();
   if (!data || data->matCtor.IsEmpty()) {
     return false;
   }
@@ -595,7 +595,7 @@ cv::Mat UnwrapOptionalMat(Napi::Env env, Napi::Value val) {
 }
 
 Napi::Value WrapMat(Napi::Env env, const cv::Mat& mat) {
-  auto* data = env.GetInstanceData<TayraInstanceData>();
+  auto* data = env.GetInstanceData<TayraCVInstanceData>();
   if (!data || data->matCtor.IsEmpty()) {
     throw Napi::Error::New(env, "MatWrap constructor is not initialized");
   }
@@ -604,4 +604,4 @@ Napi::Value WrapMat(Napi::Env env, const cv::Mat& mat) {
   return obj;
 }
 
-}  // namespace tayra
+}  // namespace tayracv

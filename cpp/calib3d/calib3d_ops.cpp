@@ -7,7 +7,7 @@
 #include <opencv2/calib3d.hpp>
 #include <vector>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -34,19 +34,19 @@ class StereoMatcherWrap : public Napi::ObjectWrap<StereoMatcherWrap> {
 
   Napi::Value Compute(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (!ptr_) throw Napi::Error::New(env, "StereoMatcher is released");
     cv::Mat left = UnwrapMat(env, info[0]);
     cv::Mat right = UnwrapMat(env, info[1]);
     cv::Mat disparity;
     ptr_->compute(left, right, disparity);
     return WrapMat(env, disparity);
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value ComputeAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (!ptr_) throw Napi::Error::New(env, "StereoMatcher is released");
     cv::Mat left = UnwrapMat(env, info[0]);
     cv::Mat right = UnwrapMat(env, info[1]);
@@ -59,7 +59,7 @@ class StereoMatcherWrap : public Napi::ObjectWrap<StereoMatcherWrap> {
           return disparity;
         },
         [](Napi::Env e, cv::Mat&& d) { return WrapMat(e, d); });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Release(const Napi::CallbackInfo& info) {
@@ -81,17 +81,17 @@ cv::Mat ExtractPoints2D(Napi::Env env, Napi::Value val) {
 
 Napi::Value RodriguesSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat dst, jacobian;
   cv::Rodrigues(src, dst, jacobian);
   return MakeTuple(env, {WrapMat(env, dst), WrapMat(env, jacobian)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FindHomographySync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat srcPoints = ExtractPoints2D(env, info[0]);
   cv::Mat dstPoints = ExtractPoints2D(env, info[1]);
   int method = OptInt(info, 2, 0);
@@ -102,12 +102,12 @@ Napi::Value FindHomographySync(const Napi::CallbackInfo& info) {
   cv::Mat H = cv::findHomography(srcPoints, dstPoints, method, ransacReprojThreshold,
                                  mask, maxIters, confidence);
   return MakeTuple(env, {WrapMat(env, H), WrapMat(env, mask)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FindFundamentalMatSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat pts1 = ExtractPoints2D(env, info[0]);
   cv::Mat pts2 = ExtractPoints2D(env, info[1]);
   int method = OptInt(info, 2, cv::FM_RANSAC);
@@ -118,12 +118,12 @@ Napi::Value FindFundamentalMatSync(const Napi::CallbackInfo& info) {
   cv::Mat F = cv::findFundamentalMat(pts1, pts2, method, ransacReprojThreshold,
                                      confidence, maxIters, mask);
   return MakeTuple(env, {WrapMat(env, F), WrapMat(env, mask)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FindEssentialMatSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat pts1 = ExtractPoints2D(env, info[0]);
   cv::Mat pts2 = ExtractPoints2D(env, info[1]);
   cv::Mat cameraMatrix = UnwrapMat(env, info[2]);
@@ -133,12 +133,12 @@ Napi::Value FindEssentialMatSync(const Napi::CallbackInfo& info) {
   cv::Mat mask;
   cv::Mat E = cv::findEssentialMat(pts1, pts2, cameraMatrix, method, prob, threshold, mask);
   return MakeTuple(env, {WrapMat(env, E), WrapMat(env, mask)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value RecoverPoseSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat E = UnwrapMat(env, info[0]);
   cv::Mat pts1 = ExtractPoints2D(env, info[1]);
   cv::Mat pts2 = ExtractPoints2D(env, info[2]);
@@ -148,12 +148,12 @@ Napi::Value RecoverPoseSync(const Napi::CallbackInfo& info) {
   int inliers = cv::recoverPose(E, pts1, pts2, cameraMatrix, R, t, mask);
   return MakeTuple(env, {Napi::Number::New(env, inliers), WrapMat(env, R),
                          WrapMat(env, t), WrapMat(env, mask)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SolvePnPSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat objPts = IsMat(env, info[0]) ? UnwrapMat(env, info[0])
                                        : cv::Mat(ToPoint3fVector(env, info[0]), true);
   cv::Mat imgPts = ExtractPoints2D(env, info[1]);
@@ -166,12 +166,12 @@ Napi::Value SolvePnPSync(const Napi::CallbackInfo& info) {
                          useExtrinsicGuess, flags);
   return MakeTuple(
       env, {Napi::Boolean::New(env, ok), WrapMat(env, rvec), WrapMat(env, tvec)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SolvePnPRansacSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat objPts = IsMat(env, info[0]) ? UnwrapMat(env, info[0])
                                        : cv::Mat(ToPoint3fVector(env, info[0]), true);
   cv::Mat imgPts = ExtractPoints2D(env, info[1]);
@@ -188,12 +188,12 @@ Napi::Value SolvePnPRansacSync(const Napi::CallbackInfo& info) {
                                confidence, inliers, flags);
   return MakeTuple(env, {Napi::Boolean::New(env, ok), WrapMat(env, rvec),
                          WrapMat(env, tvec), WrapMat(env, inliers)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ProjectPointsSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat objPts = IsMat(env, info[0]) ? UnwrapMat(env, info[0])
                                        : cv::Mat(ToPoint3fVector(env, info[0]), true);
   cv::Mat rvec = UnwrapMat(env, info[1]);
@@ -203,12 +203,12 @@ Napi::Value ProjectPointsSync(const Napi::CallbackInfo& info) {
   cv::Mat imagePoints, jacobian;
   cv::projectPoints(objPts, rvec, tvec, cameraMatrix, distCoeffs, imagePoints, jacobian);
   return MakeTuple(env, {WrapMat(env, imagePoints), WrapMat(env, jacobian)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CalibrateCameraSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   auto objPts = ToPoint3fVector2D(env, info[0]);
   auto imgPts = ToPoint2fVector2D(env, info[1]);
   cv::Size imageSize = ToSize(env, info[2]);
@@ -223,12 +223,12 @@ Napi::Value CalibrateCameraSync(const Napi::CallbackInfo& info) {
   return MakeTuple(env, {Napi::Number::New(env, rms), WrapMat(env, cameraMatrix),
                          WrapMat(env, distCoeffs), FromMatVector(env, rvecs),
                          FromMatVector(env, tvecs)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value GetOptimalNewCameraMatrixSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat cameraMatrix = UnwrapMat(env, info[0]);
   cv::Mat distCoeffs = OptMat(info, 1);
   cv::Size imageSize = ToSize(env, info[2]);
@@ -240,12 +240,12 @@ Napi::Value GetOptimalNewCameraMatrixSync(const Napi::CallbackInfo& info) {
       cameraMatrix, distCoeffs, imageSize, alpha, newImgSize, &validPixROI,
       centerPrincipalPoint);
   return MakeTuple(env, {WrapMat(env, res), FromRect(env, validPixROI)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value UndistortSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat cameraMatrix = UnwrapMat(env, info[1]);
   cv::Mat distCoeffs = OptMat(info, 2);
@@ -253,12 +253,12 @@ Napi::Value UndistortSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::undistort(src, dst, cameraMatrix, distCoeffs, newCameraMatrix);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value UndistortPointsSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = ExtractPoints2D(env, info[0]);
   cv::Mat cameraMatrix = UnwrapMat(env, info[1]);
   cv::Mat distCoeffs = OptMat(info, 2);
@@ -267,12 +267,12 @@ Napi::Value UndistortPointsSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::undistortPoints(src, dst, cameraMatrix, distCoeffs, R, P);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value InitUndistortRectifyMapSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat cameraMatrix = UnwrapMat(env, info[0]);
   cv::Mat distCoeffs = OptMat(info, 1);
   cv::Mat R = OptMat(info, 2);
@@ -283,47 +283,47 @@ Napi::Value InitUndistortRectifyMapSync(const Napi::CallbackInfo& info) {
   cv::initUndistortRectifyMap(cameraMatrix, distCoeffs, R, newCameraMatrix, size,
                               m1type, map1, map2);
   return MakeTuple(env, {WrapMat(env, map1), WrapMat(env, map2)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FindChessboardCornersSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat image = UnwrapMat(env, info[0]);
   cv::Size patternSize = ToSize(env, info[1]);
   int flags = OptInt(info, 2, cv::CALIB_CB_ADAPTIVE_THRESH | cv::CALIB_CB_NORMALIZE_IMAGE);
   std::vector<cv::Point2f> corners;
   bool ok = cv::findChessboardCorners(image, patternSize, corners, flags);
   return MakeTuple(env, {Napi::Boolean::New(env, ok), FromPoint2fVector(env, corners)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value DrawChessboardCornersSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat& image = UnwrapMatRef(env, info[0]);
   cv::Size patternSize = ToSize(env, info[1]);
   auto corners = ToPoint2fVector(env, info[2]);
   bool patternWasFound = info[3].As<Napi::Boolean>().Value();
   cv::drawChessboardCorners(image, patternSize, corners, patternWasFound);
   return info[0];
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value PerspectiveTransformSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = ExtractPoints2D(env, info[0]);
   cv::Mat m = UnwrapMat(env, info[1]);
   cv::Mat dst;
   cv::perspectiveTransform(src, dst, m);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value TriangulatePointsSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat projMatr1 = UnwrapMat(env, info[0]);
   cv::Mat projMatr2 = UnwrapMat(env, info[1]);
   cv::Mat projPoints1 = ExtractPoints2D(env, info[2]);
@@ -331,21 +331,21 @@ Napi::Value TriangulatePointsSync(const Napi::CallbackInfo& info) {
   cv::Mat points4D;
   cv::triangulatePoints(projMatr1, projMatr2, projPoints1, projPoints2, points4D);
   return WrapMat(env, points4D);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateStereoBM(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int numDisparities = OptInt(info, 0, 0);
   int blockSize = OptInt(info, 1, 21);
   return WrapStereo(env, cv::StereoBM::create(numDisparities, blockSize));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateStereoSGBM(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int minDisparity = OptInt(info, 0, 0);
   int numDisparities = OptInt(info, 1, 16);
   int blockSize = OptInt(info, 2, 3);
@@ -361,12 +361,12 @@ Napi::Value CreateStereoSGBM(const Napi::CallbackInfo& info) {
       env, cv::StereoSGBM::create(minDisparity, numDisparities, blockSize, P1, P2,
                                   disp12MaxDiff, preFilterCap, uniquenessRatio,
                                   speckleWindowSize, speckleRange, mode));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FisheyeUndistortImageSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat distorted = UnwrapMat(env, info[0]);
   cv::Mat K = UnwrapMat(env, info[1]);
   cv::Mat D = UnwrapMat(env, info[2]);
@@ -375,12 +375,12 @@ Napi::Value FisheyeUndistortImageSync(const Napi::CallbackInfo& info) {
   cv::Mat undistorted;
   cv::fisheye::undistortImage(distorted, undistorted, K, D, Knew, newSize);
   return WrapMat(env, undistorted);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FisheyeInitUndistortRectifyMapSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat K = UnwrapMat(env, info[0]);
   cv::Mat D = UnwrapMat(env, info[1]);
   cv::Mat R = OptMat(info, 2);
@@ -390,7 +390,7 @@ Napi::Value FisheyeInitUndistortRectifyMapSync(const Napi::CallbackInfo& info) {
   cv::Mat map1, map2;
   cv::fisheye::initUndistortRectifyMap(K, D, R, P, size, m1type, map1, map2);
   return MakeTuple(env, {WrapMat(env, map1), WrapMat(env, map2)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -431,4 +431,4 @@ void RegisterCalib3dOps(Napi::Env env, Napi::Object exports) {
   exports.Set("fisheye", fisheye);
 }
 
-}  // namespace tayra
+}  // namespace tayracv

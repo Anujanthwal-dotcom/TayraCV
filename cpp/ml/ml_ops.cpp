@@ -6,7 +6,7 @@
 #include <opencv2/ml.hpp>
 #include <string>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -58,30 +58,30 @@ class StatModelWrap : public Napi::ObjectWrap<StatModelWrap> {
 
   Napi::Value Train(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     EnsureAlive(env);
     cv::Mat samples = UnwrapMat(env, info[0]);
     int layout = info[1].As<Napi::Number>().Int32Value();
     cv::Mat responses = UnwrapMat(env, info[2]);
     return Napi::Boolean::New(env, ptr_->train(samples, layout, responses));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Predict(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     EnsureAlive(env);
     cv::Mat samples = UnwrapMat(env, info[0]);
     int flags = OptInt(info, 1, 0);
     cv::Mat results;
     float retval = ptr_->predict(samples, results, flags);
     return MakeTuple(env, {Napi::Number::New(env, retval), WrapMat(env, results)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value FindNearest(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto knn = ptr_.dynamicCast<cv::ml::KNearest>();
     if (!knn) throw Napi::TypeError::New(env, "findNearest is only valid on KNearest");
     cv::Mat samples = UnwrapMat(env, info[0]);
@@ -90,7 +90,7 @@ class StatModelWrap : public Napi::ObjectWrap<StatModelWrap> {
     float retval = knn->findNearest(samples, k, results, neighborResponses, dist);
     return MakeTuple(env, {Napi::Number::New(env, retval), WrapMat(env, results),
                            WrapMat(env, neighborResponses), WrapMat(env, dist)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value IsTrained(const Napi::CallbackInfo& info) {
@@ -110,11 +110,11 @@ class StatModelWrap : public Napi::ObjectWrap<StatModelWrap> {
 
   Napi::Value Save(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     EnsureAlive(env);
     ptr_->save(info[0].As<Napi::String>().Utf8Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Empty(const Napi::CallbackInfo& info) {
@@ -123,47 +123,47 @@ class StatModelWrap : public Napi::ObjectWrap<StatModelWrap> {
 
   Napi::Value SetType(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto svm = ptr_.dynamicCast<cv::ml::SVM>();
     if (!svm) throw Napi::TypeError::New(env, "setType requires SVM");
     svm->setType(info[0].As<Napi::Number>().Int32Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetKernel(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto svm = ptr_.dynamicCast<cv::ml::SVM>();
     if (!svm) throw Napi::TypeError::New(env, "setKernel requires SVM");
     svm->setKernel(info[0].As<Napi::Number>().Int32Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetC(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto svm = ptr_.dynamicCast<cv::ml::SVM>();
     if (!svm) throw Napi::TypeError::New(env, "setC requires SVM");
     svm->setC(info[0].As<Napi::Number>().DoubleValue());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetGamma(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto svm = ptr_.dynamicCast<cv::ml::SVM>();
     if (!svm) throw Napi::TypeError::New(env, "setGamma requires SVM");
     svm->setGamma(info[0].As<Napi::Number>().DoubleValue());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetTermCriteria(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::TermCriteria tc = ToTermCriteria(env, info[0]);
     if (auto svm = ptr_.dynamicCast<cv::ml::SVM>()) {
       svm->setTermCriteria(tc);
@@ -177,52 +177,52 @@ class StatModelWrap : public Napi::ObjectWrap<StatModelWrap> {
       throw Napi::TypeError::New(env, "setTermCriteria not supported on this StatModel");
     }
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetDefaultK(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto knn = ptr_.dynamicCast<cv::ml::KNearest>();
     if (!knn) throw Napi::TypeError::New(env, "setDefaultK requires KNearest");
     knn->setDefaultK(info[0].As<Napi::Number>().Int32Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetIsClassifier(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto knn = ptr_.dynamicCast<cv::ml::KNearest>();
     if (!knn) throw Napi::TypeError::New(env, "setIsClassifier requires KNearest");
     knn->setIsClassifier(info[0].As<Napi::Boolean>().Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetMaxDepth(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto dt = ptr_.dynamicCast<cv::ml::DTrees>();
     if (!dt) throw Napi::TypeError::New(env, "setMaxDepth requires DTrees/RTrees/Boost");
     dt->setMaxDepth(info[0].As<Napi::Number>().Int32Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetMinSampleCount(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto dt = ptr_.dynamicCast<cv::ml::DTrees>();
     if (!dt) throw Napi::TypeError::New(env, "setMinSampleCount requires DTrees/RTrees/Boost");
     dt->setMinSampleCount(info[0].As<Napi::Number>().Int32Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetLayerSizes(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto ann = ptr_.dynamicCast<cv::ml::ANN_MLP>();
     if (!ann) throw Napi::TypeError::New(env, "setLayerSizes requires ANN_MLP");
     if (IsMat(env, info[0])) {
@@ -231,31 +231,31 @@ class StatModelWrap : public Napi::ObjectWrap<StatModelWrap> {
       ann->setLayerSizes(ToIntVector(env, info[0]));
     }
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetActivationFunction(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto ann = ptr_.dynamicCast<cv::ml::ANN_MLP>();
     if (!ann) throw Napi::TypeError::New(env, "setActivationFunction requires ANN_MLP");
     ann->setActivationFunction(info[0].As<Napi::Number>().Int32Value(),
                                OptDouble(info, 1, 0.0),
                                OptDouble(info, 2, 0.0));
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetTrainMethod(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto ann = ptr_.dynamicCast<cv::ml::ANN_MLP>();
     if (!ann) throw Napi::TypeError::New(env, "setTrainMethod requires ANN_MLP");
     ann->setTrainMethod(info[0].As<Napi::Number>().Int32Value(),
                         OptDouble(info, 1, 0.0),
                         OptDouble(info, 2, 0.0));
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
@@ -267,17 +267,17 @@ Napi::Value WrapStatModel(Napi::Env env, cv::Ptr<cv::ml::StatModel> ptr) {
 template <typename ModelT>
 Napi::Value CreateModel(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapStatModel(env, ModelT::create());
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 template <typename ModelT>
 Napi::Value LoadModel(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapStatModel(env, ModelT::load(info[0].As<Napi::String>().Utf8Value()));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -304,4 +304,4 @@ void RegisterMlOps(Napi::Env env, Napi::Object exports) {
   exports.Set("ml", ml);
 }
 
-}  // namespace tayra
+}  // namespace tayracv

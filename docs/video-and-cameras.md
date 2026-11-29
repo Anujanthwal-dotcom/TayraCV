@@ -1,6 +1,6 @@
 # Video I/O & USB Cameras
 
-`tayra` compiles OpenCV `videoio` with V4L2 on Linux (`-DWITH_V4L=ON`, `-DWITH_1394=OFF`), AVFoundation on macOS, and Windows Media Foundation/DirectShow, plus built-in Motion JPEG (`.avi` / `MJPG`) container I/O without requiring FFmpeg or GStreamer.
+`tayra-cv` compiles OpenCV `videoio` with V4L2 on Linux (`-DWITH_V4L=ON`, `-DWITH_1394=OFF`), AVFoundation on macOS, and Windows Media Foundation/DirectShow, plus built-in Motion JPEG (`.avi` / `MJPG`) container I/O without requiring FFmpeg or GStreamer.
 
 ## 1. Discovering Connected Linux Cameras (CLI + TypeScript)
 
@@ -97,7 +97,7 @@ cap.set(CAP_PROP_FRAME_HEIGHT, 480);
 
 const showGui = cv.hasHighgui && !process.argv.includes('--headless');
 if (showGui) {
-  cv.namedWindow('Tayra USB Camera', cv.WINDOW_AUTOSIZE);
+  cv.namedWindow('TayraCV USB Camera', cv.WINDOW_AUTOSIZE);
 }
 
 try {
@@ -109,7 +109,7 @@ try {
       frame.putText(`Frame #${i}`, [16, 32], FONT_HERSHEY_SIMPLEX, 0.8, [0, 255, 0], 2, LINE_AA);
 
       if (showGui) {
-        cv.imshow('Tayra USB Camera', frame);
+        cv.imshow('TayraCV USB Camera', frame);
         const key = cv.waitKey(1);
         if (key === 27 || key === 113) break; // ESC or 'q'
       } else if (i % 15 === 0) {

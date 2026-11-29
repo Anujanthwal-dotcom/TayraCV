@@ -9,7 +9,7 @@
 #include <mutex>
 #include <string>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -37,11 +37,11 @@ class VideoCaptureWrap : public Napi::ObjectWrap<VideoCaptureWrap> {
       : Napi::ObjectWrap<VideoCaptureWrap>(info),
         state_(std::make_shared<State>()) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (info.Length() > 0 && !info[0].IsUndefined() && !info[0].IsNull()) {
       OpenInternal(info);
     }
-    TAYRA_CATCH_VOID(env)
+    TAYRACV_CATCH_VOID(env)
   }
 
  private:
@@ -73,10 +73,10 @@ class VideoCaptureWrap : public Napi::ObjectWrap<VideoCaptureWrap> {
 
   Napi::Value Open(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::Boolean::New(env, OpenInternal(info));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value IsOpened(const Napi::CallbackInfo& info) {
@@ -86,15 +86,15 @@ class VideoCaptureWrap : public Napi::ObjectWrap<VideoCaptureWrap> {
 
   Napi::Value Grab(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::Boolean::New(env, state_->cap.grab());
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Retrieve(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     int flag = OptInt(info, 0, 0);
     cv::Mat frame;
     bool ok = false;
@@ -104,12 +104,12 @@ class VideoCaptureWrap : public Napi::ObjectWrap<VideoCaptureWrap> {
     }
     return MakeTuple(
         env, {Napi::Boolean::New(env, ok), ok ? WrapMat(env, frame) : env.Null()});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Read(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat frame;
     bool ok = false;
     {
@@ -118,12 +118,12 @@ class VideoCaptureWrap : public Napi::ObjectWrap<VideoCaptureWrap> {
     }
     return MakeTuple(
         env, {Napi::Boolean::New(env, ok), ok ? WrapMat(env, frame) : env.Null()});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value ReadAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto state = state_;
     struct Out {
       bool ok{false};
@@ -141,34 +141,34 @@ class VideoCaptureWrap : public Napi::ObjectWrap<VideoCaptureWrap> {
           return MakeTuple(e, {Napi::Boolean::New(e, out.ok),
                                out.ok ? WrapMat(e, out.frame) : e.Null()});
         });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Get(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     int propId = info[0].As<Napi::Number>().Int32Value();
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::Number::New(env, state_->cap.get(propId));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Set(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     int propId = info[0].As<Napi::Number>().Int32Value();
     double val = info[1].As<Napi::Number>().DoubleValue();
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::Boolean::New(env, state_->cap.set(propId, val));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value GetBackendName(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::String::New(env, state_->cap.getBackendName());
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Release(const Napi::CallbackInfo& info) {
@@ -201,11 +201,11 @@ class VideoWriterWrap : public Napi::ObjectWrap<VideoWriterWrap> {
       : Napi::ObjectWrap<VideoWriterWrap>(info),
         state_(std::make_shared<State>()) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (info.Length() >= 4) {
       OpenInternal(info);
     }
-    TAYRA_CATCH_VOID(env)
+    TAYRACV_CATCH_VOID(env)
   }
 
  private:
@@ -217,7 +217,7 @@ class VideoWriterWrap : public Napi::ObjectWrap<VideoWriterWrap> {
 
   static Napi::Value Fourcc(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::string s = info[0].As<Napi::String>().Utf8Value();
     if (s.size() == 4) {
       return Napi::Number::New(
@@ -236,7 +236,7 @@ class VideoWriterWrap : public Napi::ObjectWrap<VideoWriterWrap> {
     }
     throw Napi::TypeError::New(
         env, "Expected fourcc('MJPG') or fourcc('M','J','P','G')");
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   bool OpenInternal(const Napi::CallbackInfo& info) {
@@ -250,10 +250,10 @@ class VideoWriterWrap : public Napi::ObjectWrap<VideoWriterWrap> {
 
   Napi::Value Open(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::Boolean::New(env, OpenInternal(info));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value IsOpened(const Napi::CallbackInfo& info) {
@@ -263,51 +263,51 @@ class VideoWriterWrap : public Napi::ObjectWrap<VideoWriterWrap> {
 
   Napi::Value Write(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat image = UnwrapMat(env, info[0]);
     std::lock_guard<std::mutex> lock(state_->mtx);
     state_->writer.write(image);
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value WriteAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat image = UnwrapMat(env, info[0]);
     auto state = state_;
     return QueueAsyncVoid(env, [state, image]() {
       std::lock_guard<std::mutex> lock(state->mtx);
       state->writer.write(image);
     });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Get(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::Number::New(
         env, state_->writer.get(info[0].As<Napi::Number>().Int32Value()));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Set(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::Boolean::New(
         env, state_->writer.set(info[0].As<Napi::Number>().Int32Value(),
                                 info[1].As<Napi::Number>().DoubleValue()));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value GetBackendName(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::String::New(env, state_->writer.getBackendName());
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Release(const Napi::CallbackInfo& info) {
@@ -331,4 +331,4 @@ void RegisterVideoioOps(Napi::Env env, Napi::Object exports) {
   exports.Set("VideoWriter", writerCtor);
 }
 
-}  // namespace tayra
+}  // namespace tayracv

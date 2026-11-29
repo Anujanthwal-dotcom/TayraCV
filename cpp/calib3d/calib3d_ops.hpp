@@ -2,8 +2,8 @@
 
 #include <napi.h>
 
-namespace tayra {
+namespace tayracv {
 
 void RegisterCalib3dOps(Napi::Env env, Napi::Object exports);
 
-}  // namespace tayra
+}  // namespace tayracv

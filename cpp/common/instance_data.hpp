@@ -6,13 +6,13 @@
 #include <string>
 #include <unordered_map>
 
-namespace tayra {
+namespace tayracv {
 
 struct EnvResource {
   virtual ~EnvResource() = default;
 };
 
-struct TayraInstanceData {
+struct TayraCVInstanceData {
   Napi::FunctionReference matCtor;
   std::unordered_map<std::string, Napi::FunctionReference> ctors;
   std::unordered_map<std::string, std::unique_ptr<EnvResource>> resources;
@@ -41,8 +41,8 @@ struct TayraInstanceData {
   }
 };
 
-inline TayraInstanceData* GetInstanceData(Napi::Env env) {
-  return env.GetInstanceData<TayraInstanceData>();
+inline TayraCVInstanceData* GetInstanceData(Napi::Env env) {
+  return env.GetInstanceData<TayraCVInstanceData>();
 }
 
 template <typename WrapT>
@@ -58,11 +58,11 @@ template <typename WrapT, typename InitFn>
 inline Napi::Value WrapWith(Napi::Env env, const std::string& name, InitFn&& fn) {
   auto* data = GetInstanceData(env);
   if (!data) {
-    throw Napi::Error::New(env, "TayraInstanceData not initialized");
+    throw Napi::Error::New(env, "TayraCVInstanceData not initialized");
   }
   Napi::Object obj = data->NewInstance(env, name);
   fn(Napi::ObjectWrap<WrapT>::Unwrap(obj));
   return obj;
 }
 
-}  // namespace tayra
+}  // namespace tayracv

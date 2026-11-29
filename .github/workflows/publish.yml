@@ -89,10 +89,10 @@ jobs:
 
       - name: Build static OpenCV
         env:
-          TAYRA_PREBUILD_PLATFORM: ${{ matrix.platform }}
-          TAYRA_PREBUILD_ARCH: ${{ matrix.arch }}
-          TAYRA_HEADLESS: ${{ matrix.headless }}
-          TAYRA_GUI: ${{ matrix.gui }}
+          TAYRACV_PREBUILD_PLATFORM: ${{ matrix.platform }}
+          TAYRACV_PREBUILD_ARCH: ${{ matrix.arch }}
+          TAYRACV_HEADLESS: ${{ matrix.headless }}
+          TAYRACV_GUI: ${{ matrix.gui }}
           CMAKE_OSX_ARCHITECTURES: ${{ matrix.osx_arch }}
         run: pnpm run build:opencv
 
@@ -106,10 +106,10 @@ jobs:
 
       - name: Package & verify prebuild archive
         env:
-          TAYRA_PREBUILD_PLATFORM: ${{ matrix.platform }}
-          TAYRA_PREBUILD_ARCH: ${{ matrix.arch }}
-          TAYRA_HEADLESS: ${{ matrix.headless }}
-          TAYRA_GUI: ${{ matrix.gui }}
+          TAYRACV_PREBUILD_PLATFORM: ${{ matrix.platform }}
+          TAYRACV_PREBUILD_ARCH: ${{ matrix.arch }}
+          TAYRACV_HEADLESS: ${{ matrix.headless }}
+          TAYRACV_GUI: ${{ matrix.gui }}
         run: node scripts/prebuild.mjs --pack
 
       - name: Typecheck
@@ -122,7 +122,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: prebuild-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.variant }}
-          path: tayra-v*-napi-v8-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.variant }}.tar.gz
+          path: tayra-cv-v*-napi-v8-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.variant }}.tar.gz
 
   release-and-publish:
     needs: prebuild
@@ -151,7 +151,7 @@ jobs:
       - name: Generate SHA256SUMS.txt
         run: |
           cd artifacts
-          sha256sum tayra-v*.tar.gz > SHA256SUMS.txt
+          sha256sum tayra-cv-v*.tar.gz > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create GitHub Release
@@ -159,7 +159,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            artifacts/tayra-v*.tar.gz
+            artifacts/tayra-cv-v*.tar.gz
             artifacts/SHA256SUMS.txt
 
       - name: Build TypeScript dist bundle for npm publish

@@ -14,7 +14,7 @@ import cv, {
 } from '../dist/index.js';
 
 // 10. VideoWriter + VideoCapture round-trip, matchTemplate tracking, Stitcher, Highgui check
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayra-ex10-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayracv-ex10-'));
 const aviPath = path.join(tmpDir, 'motion.avi');
 
 try {

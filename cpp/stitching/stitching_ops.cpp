@@ -8,7 +8,7 @@
 #include <memory>
 #include <mutex>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -40,7 +40,7 @@ class StitcherWrap : public Napi::ObjectWrap<StitcherWrap> {
 
   Napi::Value Stitch(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     if (!state_->ptr) throw Napi::Error::New(env, "Stitcher is released");
     auto images = ToMatVector(env, info[0]);
@@ -48,12 +48,12 @@ class StitcherWrap : public Napi::ObjectWrap<StitcherWrap> {
     cv::Stitcher::Status status = state_->ptr->stitch(images, pano);
     return MakeTuple(env, {Napi::Number::New(env, static_cast<int>(status)),
                            pano.empty() ? env.Null() : WrapMat(env, pano)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value StitchAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto state = state_;
     {
       std::lock_guard<std::mutex> lock(state->mtx);
@@ -77,7 +77,7 @@ class StitcherWrap : public Napi::ObjectWrap<StitcherWrap> {
           return MakeTuple(e, {Napi::Number::New(e, out.status),
                                out.pano.empty() ? e.Null() : WrapMat(e, out.pano)});
         });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Release(const Napi::CallbackInfo& info) {
@@ -89,12 +89,12 @@ class StitcherWrap : public Napi::ObjectWrap<StitcherWrap> {
 
 Napi::Value CreateStitcher(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   auto mode = static_cast<cv::Stitcher::Mode>(OptInt(info, 0, cv::Stitcher::PANORAMA));
   return WrapWith<StitcherWrap>(env, "Stitcher", [&](StitcherWrap* w) {
     w->SetPtr(cv::Stitcher::create(mode));
   });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -105,4 +105,4 @@ void RegisterStitchingOps(Napi::Env env, Napi::Object exports) {
   exports.Set("Stitcher_create", Napi::Function::New(env, CreateStitcher));
 }
 
-}  // namespace tayra
+}  // namespace tayracv

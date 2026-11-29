@@ -122,7 +122,7 @@ console.log('Foreground pixels:', fg.countNonZero());
 
 ## 6. Scaling Across Node.js `worker_threads`
 
-`tayra` stores per-`Napi::Env` metadata (`MatWrap` constructor reference and `highgui` callbacks) on `TayraInstanceData`, allowing safe parallel execution in `node:worker_threads`:
+`tayra-cv` stores per-`Napi::Env` metadata (`MatWrap` constructor reference and `highgui` callbacks) on `TayraCVInstanceData`, allowing safe parallel execution in `node:worker_threads`:
 
 ```ts
 // worker-pool.ts

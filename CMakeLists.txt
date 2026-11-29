@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.18)
-project(tayra LANGUAGES CXX)
+project(tayra-cv LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,8 +8,8 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 add_definitions(-DNAPI_VERSION=8 -DNAPI_CPP_EXCEPTIONS)
 
-if(NOT DEFINED TAYRA_OPENCV_DIR OR "${TAYRA_OPENCV_DIR}" STREQUAL "")
-  set(TAYRA_OPENCV_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.opencv/install")
+if(NOT DEFINED TAYRACV_OPENCV_DIR OR "${TAYRACV_OPENCV_DIR}" STREQUAL "")
+  set(TAYRACV_OPENCV_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.opencv/install")
 endif()
 
 set(OpenCV_STATIC ON)
@@ -17,7 +17,7 @@ set(OpenCV_STATIC ON)
 find_package(OpenCV REQUIRED
   COMPONENTS core flann imgproc imgcodecs videoio features2d calib3d objdetect photo video ml stitching dnn
   OPTIONAL_COMPONENTS highgui
-  PATHS "${TAYRA_OPENCV_DIR}" NO_DEFAULT_PATH)
+  PATHS "${TAYRACV_OPENCV_DIR}" NO_DEFAULT_PATH)
 find_package(Threads REQUIRED)
 
 execute_process(
@@ -32,7 +32,7 @@ if(NOT NODE_ADDON_API_RES EQUAL 0)
 endif()
 string(REPLACE "\"" "" NODE_ADDON_API_DIR "${NODE_ADDON_API_DIR}")
 
-set(TAYRA_SOURCES
+set(TAYRACV_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/cpp/addon.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/cpp/constants.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/cpp/common/type_convert.cpp"
@@ -52,7 +52,7 @@ set(TAYRA_SOURCES
   "${CMAKE_CURRENT_SOURCE_DIR}/cpp/dnn/dnn_ops.cpp"
 )
 
-add_library(${PROJECT_NAME} SHARED ${TAYRA_SOURCES} ${CMAKE_JS_SRC})
+add_library(${PROJECT_NAME} SHARED ${TAYRACV_SOURCES} ${CMAKE_JS_SRC})
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
   PREFIX ""
@@ -67,7 +67,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 )
 
 if(OpenCV_highgui_FOUND)
-  target_compile_definitions(${PROJECT_NAME} PRIVATE TAYRA_HAS_HIGHGUI=1)
+  target_compile_definitions(${PROJECT_NAME} PRIVATE TAYRACV_HAS_HIGHGUI=1)
 endif()
 
 if(MSVC)

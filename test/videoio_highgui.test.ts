@@ -13,7 +13,7 @@ import cv, {
 
 describe('VideoIO and Highgui modules', () => {
   it('writes and reads back an MJPEG AVI video via VideoWriter & VideoCapture', async () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayra-vid-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayracv-vid-'));
     const aviPath = path.join(tmpDir, 'test.avi');
     try {
       const fourcc = VideoWriter.fourcc('M', 'J', 'P', 'G');

@@ -4,9 +4,9 @@
 #include <opencv2/core.hpp>
 #include <exception>
 
-#define TAYRA_TRY try {
+#define TAYRACV_TRY try {
 
-#define TAYRA_CATCH(env)                                                        \
+#define TAYRACV_CATCH(env)                                                        \
   } catch (const cv::Exception& e) {                                            \
     Napi::Error::New((env), e.what()).ThrowAsJavaScriptException();             \
     return (env).Undefined();                                                   \
@@ -22,7 +22,7 @@
     return (env).Undefined();                                                   \
   }
 
-#define TAYRA_CATCH_VOID(env)                                                   \
+#define TAYRACV_CATCH_VOID(env)                                                   \
   } catch (const cv::Exception& e) {                                            \
     Napi::Error::New((env), e.what()).ThrowAsJavaScriptException();             \
     return;                                                                     \

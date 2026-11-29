@@ -9,7 +9,7 @@
 #include <mutex>
 #include <vector>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -43,7 +43,7 @@ class BackgroundSubtractorWrap : public Napi::ObjectWrap<BackgroundSubtractorWra
 
   Napi::Value Apply(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     if (!state_->ptr) throw Napi::Error::New(env, "BackgroundSubtractor is released");
     cv::Mat image = UnwrapMat(env, info[0]);
@@ -51,12 +51,12 @@ class BackgroundSubtractorWrap : public Napi::ObjectWrap<BackgroundSubtractorWra
     cv::Mat fgmask;
     state_->ptr->apply(image, fgmask, learningRate);
     return WrapMat(env, fgmask);
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value ApplyAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto state = state_;
     {
       std::lock_guard<std::mutex> lock(state->mtx);
@@ -74,18 +74,18 @@ class BackgroundSubtractorWrap : public Napi::ObjectWrap<BackgroundSubtractorWra
           return fgmask;
         },
         [](Napi::Env e, cv::Mat&& m) { return WrapMat(e, m); });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value GetBackgroundImage(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     if (!state_->ptr) throw Napi::Error::New(env, "BackgroundSubtractor is released");
     cv::Mat bg;
     state_->ptr->getBackgroundImage(bg);
     return WrapMat(env, bg);
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Release(const Napi::CallbackInfo& info) {
@@ -125,7 +125,7 @@ class KalmanFilterWrap : public Napi::ObjectWrap<KalmanFilterWrap> {
   explicit KalmanFilterWrap(const Napi::CallbackInfo& info)
       : Napi::ObjectWrap<KalmanFilterWrap>(info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (info.Length() >= 2) {
       int dynamParams = info[0].As<Napi::Number>().Int32Value();
       int measureParams = info[1].As<Napi::Number>().Int32Value();
@@ -133,7 +133,7 @@ class KalmanFilterWrap : public Napi::ObjectWrap<KalmanFilterWrap> {
       int type = OptInt(info, 3, CV_32F);
       kf_.init(dynamParams, measureParams, controlParams, type);
     }
-    TAYRA_CATCH_VOID(env)
+    TAYRACV_CATCH_VOID(env)
   }
 
  private:
@@ -141,18 +141,18 @@ class KalmanFilterWrap : public Napi::ObjectWrap<KalmanFilterWrap> {
 
   Napi::Value Predict(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat control = OptMat(info, 0);
     return WrapMat(env, kf_.predict(control));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Correct(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat measurement = UnwrapMat(env, info[0]);
     return WrapMat(env, kf_.correct(measurement));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value GetStatePre(const Napi::CallbackInfo& info) {
@@ -221,21 +221,21 @@ class TrackerWrap : public Napi::ObjectWrap<TrackerWrap> {
 
   Napi::Value InitTracker(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (!ptr_) throw Napi::Error::New(env, "Tracker is released");
     ptr_->init(UnwrapMat(env, info[0]), ToRect(env, info[1]));
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Update(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (!ptr_) throw Napi::Error::New(env, "Tracker is released");
     cv::Rect bbox;
     bool ok = ptr_->update(UnwrapMat(env, info[0]), bbox);
     return MakeTuple(env, {Napi::Boolean::New(env, ok), FromRect(env, bbox)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Release(const Napi::CallbackInfo& info) {
@@ -246,7 +246,7 @@ class TrackerWrap : public Napi::ObjectWrap<TrackerWrap> {
 
 Napi::Value CalcOpticalFlowPyrLKSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat prevImg = UnwrapMat(env, info[0]);
   cv::Mat nextImg = UnwrapMat(env, info[1]);
   auto prevPts = ToPoint2fVector(env, info[2]);
@@ -269,12 +269,12 @@ Napi::Value CalcOpticalFlowPyrLKSync(const Napi::CallbackInfo& info) {
     stArr.Set(static_cast<uint32_t>(i), Napi::Number::New(env, status[i]));
   }
   return MakeTuple(env, {FromPoint2fVector(env, nextPts), stArr, FromFloatVector(env, err)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CalcOpticalFlowFarnebackSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat prev = UnwrapMat(env, info[0]);
   cv::Mat next = UnwrapMat(env, info[1]);
   cv::Mat flow = OptMat(info, 2);
@@ -288,12 +288,12 @@ Napi::Value CalcOpticalFlowFarnebackSync(const Napi::CallbackInfo& info) {
   cv::calcOpticalFlowFarneback(prev, next, flow, pyrScale, levels, winsize, iterations,
                                polyN, polySigma, flags);
   return WrapMat(env, flow);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CalcOpticalFlowFarnebackAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat prev = UnwrapMat(env, info[0]);
   cv::Mat next = UnwrapMat(env, info[1]);
   cv::Mat flow = OptMat(info, 2).clone();
@@ -312,12 +312,12 @@ Napi::Value CalcOpticalFlowFarnebackAsync(const Napi::CallbackInfo& info) {
         return flow;
       },
       [](Napi::Env e, cv::Mat&& f) { return WrapMat(e, f); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FindTransformEccSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat templateImg = UnwrapMat(env, info[0]);
   cv::Mat inputImg = UnwrapMat(env, info[1]);
   cv::Mat warpMatrix = UnwrapMat(env, info[2]).clone();
@@ -329,34 +329,34 @@ Napi::Value FindTransformEccSync(const Napi::CallbackInfo& info) {
   double cc = cv::findTransformECC(templateImg, inputImg, warpMatrix, motionType,
                                    criteria, inputMask, gaussFiltSize);
   return MakeTuple(env, {Napi::Number::New(env, cc), WrapMat(env, warpMatrix)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CamShiftSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat probImage = UnwrapMat(env, info[0]);
   cv::Rect window = ToRect(env, info[1]);
   cv::TermCriteria criteria = ToTermCriteria(env, info[2]);
   cv::RotatedRect rr = cv::CamShift(probImage, window, criteria);
   return MakeTuple(env, {FromRotatedRect(env, rr), FromRect(env, window)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MeanShiftSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat probImage = UnwrapMat(env, info[0]);
   cv::Rect window = ToRect(env, info[1]);
   cv::TermCriteria criteria = ToTermCriteria(env, info[2]);
   int iters = cv::meanShift(probImage, window, criteria);
   return MakeTuple(env, {Napi::Number::New(env, iters), FromRect(env, window)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateBgSubMOG2(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int history = OptInt(info, 0, 500);
   double varThreshold = OptDouble(info, 1, 16.0);
   bool detectShadows = OptBool(info, 2, true);
@@ -364,12 +364,12 @@ Napi::Value CreateBgSubMOG2(const Napi::CallbackInfo& info) {
       env, "BackgroundSubtractor", [&](BackgroundSubtractorWrap* w) {
         w->SetPtr(cv::createBackgroundSubtractorMOG2(history, varThreshold, detectShadows));
       });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateBgSubKNN(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int history = OptInt(info, 0, 500);
   double dist2Threshold = OptDouble(info, 1, 400.0);
   bool detectShadows = OptBool(info, 2, true);
@@ -377,16 +377,16 @@ Napi::Value CreateBgSubKNN(const Napi::CallbackInfo& info) {
       env, "BackgroundSubtractor", [&](BackgroundSubtractorWrap* w) {
         w->SetPtr(cv::createBackgroundSubtractorKNN(history, dist2Threshold, detectShadows));
       });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateTrackerMIL(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapWith<TrackerWrap>(env, "Tracker", [&](TrackerWrap* w) {
     w->SetPtr(cv::TrackerMIL::create());
   });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -414,4 +414,4 @@ void RegisterVideoOps(Napi::Env env, Napi::Object exports) {
   exports.Set("TrackerMIL_create", Napi::Function::New(env, CreateTrackerMIL));
 }
 
-}  // namespace tayra
+}  // namespace tayracv

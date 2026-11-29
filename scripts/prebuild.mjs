@@ -7,19 +7,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 
-const platform = process.env.TAYRA_PREBUILD_PLATFORM || process.platform;
-const arch = process.env.TAYRA_PREBUILD_ARCH || process.arch;
-const releaseNodePath = path.join(rootDir, 'build', 'Release', 'tayra.node');
+const platform = process.env.TAYRACV_PREBUILD_PLATFORM || process.platform;
+const arch = process.env.TAYRACV_PREBUILD_ARCH || process.arch;
+const releaseNodePath = path.join(rootDir, 'build', 'Release', 'tayra-cv.node');
 const prebuildDir = path.join(rootDir, 'prebuilds', `${platform}-${arch}`);
-const prebuildNodePath = path.join(prebuildDir, 'tayra.node');
+const prebuildNodePath = path.join(prebuildDir, 'tayra-cv.node');
 
 const explicitHeadless =
-  process.env.TAYRA_HEADLESS === '1' ||
+  process.env.TAYRACV_HEADLESS === '1' ||
   process.env.ENABLE_HEADLESS === '1' ||
   process.argv.includes('--headless');
 
 const explicitGui =
-  process.env.TAYRA_GUI === '1' ||
+  process.env.TAYRACV_GUI === '1' ||
   process.argv.includes('--gui');
 
 const variant = platform === 'linux' && explicitGui && !explicitHeadless ? '-gui' : '';
@@ -34,7 +34,7 @@ function verifyStaticOpenCVLinkage(nodeBinary) {
     if (explicitHeadless && /libgtk|libgdk|libX11|libwayland/i.test(out)) {
       throw new Error(`Headless prebuild must not link GUI libraries in ${nodeBinary}:\n${out}`);
     }
-    console.log(`[tayra:prebuild] Verified zero libopencv_*/libprotobuf/libdc1394 shared dependencies (ldd)`);
+    console.log(`[tayracv:prebuild] Verified zero libopencv_*/libprotobuf/libdc1394 shared dependencies (ldd)`);
   } else if (platform === 'darwin') {
     const out = execFileSync('otool', ['-L', nodeBinary], { encoding: 'utf8' });
     const selfName = path.basename(nodeBinary);
@@ -51,9 +51,9 @@ function verifyStaticOpenCVLinkage(nodeBinary) {
     if (bad.length > 0) {
       throw new Error(`Unexpected dynamic library linkage detected in ${nodeBinary}:\n${out}`);
     }
-    console.log(`[tayra:prebuild] Verified zero unexpected dylib dependencies (otool -L)`);
+    console.log(`[tayracv:prebuild] Verified zero unexpected dylib dependencies (otool -L)`);
   } else {
-    console.log(`[tayra:prebuild] Skipping ldd/otool check on ${platform}`);
+    console.log(`[tayracv:prebuild] Skipping ldd/otool check on ${platform}`);
   }
 }
 
@@ -64,24 +64,24 @@ function main() {
 
   fs.mkdirSync(prebuildDir, { recursive: true });
   fs.copyFileSync(releaseNodePath, prebuildNodePath);
-  console.log(`[tayra:prebuild] Packaged ${prebuildNodePath}`);
+  console.log(`[tayracv:prebuild] Packaged ${prebuildNodePath}`);
 
   verifyStaticOpenCVLinkage(prebuildNodePath);
 
   if (process.argv.includes('--pack')) {
-    const tarballName = `tayra-v${pkg.version}-napi-v8-${platform}-${arch}${variant}.tar.gz`;
+    const tarballName = `tayra-cv-v${pkg.version}-napi-v8-${platform}-${arch}${variant}.tar.gz`;
     const relPrebuildDir = path.relative(rootDir, prebuildDir);
-    execFileSync('tar', ['-czf', tarballName, '-C', relPrebuildDir, 'tayra.node'], {
+    execFileSync('tar', ['-czf', tarballName, '-C', relPrebuildDir, 'tayra-cv.node'], {
       cwd: rootDir,
       stdio: 'inherit',
     });
-    console.log(`[tayra:prebuild] Created release archive ${tarballName}`);
+    console.log(`[tayracv:prebuild] Created release archive ${tarballName}`);
   }
 }
 
 try {
   main();
 } catch (err) {
-  console.error('[tayra:prebuild] Error:', err);
+  console.error('[tayracv:prebuild] Error:', err);
   process.exit(1);
 }

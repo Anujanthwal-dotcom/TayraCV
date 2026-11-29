@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="./assets/tayra-logo.png" alt="Tayra Logo" width="176" />
+  <img src="./assets/tayracv-logo.png" alt="TayraCV Logo" width="176" />
 
-  <h1>Tayra</h1>
+  <h1>TayraCV (<code>tayra-cv</code>)</h1>
 
   <p>
     <strong>Self-contained, production-ready OpenCV 4.10.0 bindings for Node.js &amp; TypeScript.</strong><br />
@@ -9,20 +9,28 @@
   </p>
 
   <p>
+    <a href="https://github.com/Anujanthwal-dotcom/TayraCV"><img src="https://img.shields.io/badge/GitHub-TayraCV-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub TayraCV" /></a>
     <img src="https://img.shields.io/badge/OpenCV-4.10.0%20static-5C3EE8?style=flat-square&logo=opencv&logoColor=white" alt="OpenCV 4.10.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D18.0.0-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 18" />
     <img src="https://img.shields.io/badge/N--API-v8-06B6D4?style=flat-square" alt="N-API v8" />
     <img src="https://img.shields.io/badge/TypeScript-ESM%20%2B%20CJS%20%2B%20.d.ts-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT License" />
   </p>
+
+  <p>
+    <a href="https://github.com/Anujanthwal-dotcom/TayraCV">Repository</a> ·
+    <a href="https://github.com/Anujanthwal-dotcom/TayraCV/releases">Releases</a> ·
+    <a href="https://github.com/Anujanthwal-dotcom/TayraCV/issues">Issues</a> ·
+    <a href="./docs/README.md">Developer Docs</a>
+  </p>
 </div>
 
 ---
 
-## Why Tayra?
+## Why TayraCV?
 
-- **Zero System OpenCV Required**: Statically links OpenCV `4.10.0` plus bundled `zlib`, `libjpeg-turbo`, `libpng`, `libwebp`, `protobuf`, `flatbuffers`, and `quirc` directly into `tayra.node` with hidden internal symbols (`-Wl,--exclude-libs=ALL` on Linux).
-- **Server & Container Ready**: Default Linux prebuilds compile headless (`TAYRA_HEADLESS=1`) with **zero GTK3, X11, Wayland, or `libdc1394` runtime dependencies** — opt into desktop GUI windows on Linux anytime with `TAYRA_GUI=1`.
+- **Zero System OpenCV Required**: Statically links OpenCV `4.10.0` plus bundled `zlib`, `libjpeg-turbo`, `libpng`, `libwebp`, `protobuf`, `flatbuffers`, and `quirc` directly into `tayra-cv.node` with hidden internal symbols (`-Wl,--exclude-libs=ALL` on Linux).
+- **Server & Container Ready**: Default Linux prebuilds compile headless (`TAYRACV_HEADLESS=1`) with **zero GTK3, X11, Wayland, or `libdc1394` runtime dependencies** — opt into desktop GUI windows on Linux anytime with `TAYRACV_GUI=1`.
 - **Verified Prebuild Distribution**: GitHub Release archives are verified against `SHA256SUMS.txt` before extraction during `install`, falling back to static CMake compilation if no prebuild matches.
 - **Python `cv2` Ergonomics + TypeScript Safety**: Familiar tuple returns (`[ok, buf]`, `[contours, hierarchy]`, `[thresh, dst]`), 2D/3D/4D `Mat.shape`, named & default `cv` exports, plus deterministic `[Symbol.dispose]()` (`using`) cleanup.
 - **Async & `worker_threads` Safe**: Heavy work runs on libuv threads via `*Async()` using `std::shared_ptr<State>` ownership, with per-`Napi::Env` instance isolation across Node.js `worker_threads`.
@@ -37,10 +45,10 @@ npm install tayra-cv
 pnpm add tayra-cv
 ```
 
-On Linux desktops where you want `cv.imshow()` / GTK3 windows, set `TAYRA_GUI=1`:
+On Linux desktops where you want `cv.imshow()` / GTK3 windows, set `TAYRACV_GUI=1`:
 
 ```bash
-TAYRA_GUI=1 npm install tayra-cv
+TAYRACV_GUI=1 npm install tayra-cv
 ```
 
 ---
@@ -149,11 +157,11 @@ console.log('Kept detections:', kept); // [0, 2]
 
 | Variable | Stage | Behavior |
 | --- | --- | --- |
-| `TAYRA_GUI=1` | Install / Build | Linux: fetch `-gui` prebuild or force `-DWITH_GTK=ON` |
-| `TAYRA_HEADLESS=1` | Build | Force headless OpenCV (`highgui` omitted, `-DWITH_GTK=OFF`) |
-| `TAYRA_SKIP_INSTALL=1` | Install | Skip prebuild download and native compilation |
-| `TAYRA_PREBUILD_PATH` | Runtime | Load an explicit `.node` binary path |
-| `TAYRA_PREBUILD_MIRROR` | Install | Base URL serving release `.tar.gz` archives and `SHA256SUMS.txt` |
+| `TAYRACV_GUI=1` | Install / Build | Linux: fetch `-gui` prebuild or force `-DWITH_GTK=ON` |
+| `TAYRACV_HEADLESS=1` | Build | Force headless OpenCV (`highgui` omitted, `-DWITH_GTK=OFF`) |
+| `TAYRACV_SKIP_INSTALL=1` | Install | Skip prebuild download and native compilation |
+| `TAYRACV_PREBUILD_PATH` | Runtime | Load an explicit `.node` binary path |
+| `TAYRACV_PREBUILD_MIRROR` | Install | Base URL serving release `.tar.gz` archives and `SHA256SUMS.txt` |
 
 ---
 
@@ -165,7 +173,7 @@ Complete guides with terminal commands and code snippets live in [`docs/`](./doc
 - [**Mat & Memory Model**](./docs/mat-and-memory.md) — `Mat` API, 4D tensors, `.release()` / `using`, async lifecycle, `worker_threads`
 - [**API Reference**](./docs/api-reference.md) — Code examples for all 12 functional areas
 - [**Video & USB Cameras**](./docs/video-and-cameras.md) — V4L2 setup, MJPG tuning, `readAsync()`, and live preview
-- [**Architecture & Contributing**](./docs/architecture.md) — C++ N-API patterns (`QueueAsync`, `TayraInstanceData`), static OpenCV flags, CI/publishing
+- [**Architecture & Contributing**](./docs/architecture.md) — C++ N-API patterns (`QueueAsync`, `TayraCVInstanceData`), static OpenCV flags, CI/publishing
 
 Try any of the 11 runnable scripts in [`examples/`](./examples):
 
@@ -180,11 +188,13 @@ pnpm exec tsx examples/11-usb-camera.ts --device 1 --frames 15 --headless
 ## Development
 
 ```bash
+git clone https://github.com/Anujanthwal-dotcom/TayraCV.git
+cd TayraCV
 pnpm install
-HOME=/tmp pnpm build        # static OpenCV + tayra.node + dist/ ESM/CJS/.d.ts
+HOME=/tmp pnpm build        # static OpenCV + tayra-cv.node + dist/ ESM/CJS/.d.ts
 pnpm typecheck              # tsc --noEmit
 NODE_OPTIONS="--expose-gc" pnpm test
-pnpm prebuild               # stage prebuilds/<platform>-<arch>/tayra.node & verify ldd/otool
+pnpm prebuild               # stage prebuilds/<platform>-<arch>/tayra-cv.node & verify ldd/otool
 ```
 
 ---

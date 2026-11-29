@@ -18,7 +18,7 @@ function makeScene(dx = 0, dy = 0): Mat {
   img.circle([130 + dx, 55 + dy], 22, 180, 3);
   img.ellipse([80 + dx, 145 + dy], [38, 18], 25, 0, 360, 200, 2);
   img.line([20 + dx, 175 + dy], [160 + dx, 40 + dy], 255, 2);
-  img.putText('TAYRA', [30 + dx, 105 + dy], FONT_HERSHEY_SIMPLEX, 0.85, 240, 2);
+  img.putText('TAYRACV', [30 + dx, 105 + dy], FONT_HERSHEY_SIMPLEX, 0.85, 240, 2);
   return img;
 }
 

@@ -2,8 +2,8 @@
 
 #include <napi.h>
 
-namespace tayra {
+namespace tayracv {
 
 void RegisterImgcodecsOps(Napi::Env env, Napi::Object exports);
 
-}  // namespace tayra
+}  // namespace tayracv

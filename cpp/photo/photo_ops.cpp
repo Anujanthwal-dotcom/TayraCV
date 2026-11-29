@@ -6,7 +6,7 @@
 #include "common/type_convert.hpp"
 #include <opencv2/photo.hpp>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -27,12 +27,12 @@ class MergeMertensWrap : public Napi::ObjectWrap<MergeMertensWrap> {
 
   Napi::Value Process(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto images = ToMatVector(env, info[0]);
     cv::Mat dst;
     ptr_->process(images, dst);
     return WrapMat(env, dst);
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
@@ -53,18 +53,18 @@ class TonemapWrap : public Napi::ObjectWrap<TonemapWrap> {
 
   Napi::Value Process(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat src = UnwrapMat(env, info[0]);
     cv::Mat dst;
     ptr_->process(src, dst);
     return WrapMat(env, dst);
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
 Napi::Value InpaintSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = UnwrapMat(env, info[1]);
   double radius = info[2].As<Napi::Number>().DoubleValue();
@@ -72,12 +72,12 @@ Napi::Value InpaintSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::inpaint(src, mask, dst, radius, flags);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value InpaintAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = UnwrapMat(env, info[1]);
   double radius = info[2].As<Napi::Number>().DoubleValue();
@@ -90,12 +90,12 @@ Napi::Value InpaintAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& m) { return WrapMat(e, m); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FastNlMeansDenoisingSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   float h = OptFloat(info, 1, 3.0f);
   int templateWindowSize = OptInt(info, 2, 7);
@@ -103,12 +103,12 @@ Napi::Value FastNlMeansDenoisingSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::fastNlMeansDenoising(src, dst, h, templateWindowSize, searchWindowSize);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FastNlMeansDenoisingAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   float h = OptFloat(info, 1, 3.0f);
   int templateWindowSize = OptInt(info, 2, 7);
@@ -121,12 +121,12 @@ Napi::Value FastNlMeansDenoisingAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& m) { return WrapMat(e, m); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FastNlMeansDenoisingColoredSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   float h = OptFloat(info, 1, 3.0f);
   float hColor = OptFloat(info, 2, 3.0f);
@@ -135,24 +135,24 @@ Napi::Value FastNlMeansDenoisingColoredSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::fastNlMeansDenoisingColored(src, dst, h, hColor, templateWindowSize, searchWindowSize);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value DetailEnhanceSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   float sigmaS = OptFloat(info, 1, 10.0f);
   float sigmaR = OptFloat(info, 2, 0.15f);
   cv::Mat dst;
   cv::detailEnhance(src, dst, sigmaS, sigmaR);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value EdgePreservingFilterSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   int flags = OptInt(info, 1, cv::RECURS_FILTER);
   float sigmaS = OptFloat(info, 2, 60.0f);
@@ -160,12 +160,12 @@ Napi::Value EdgePreservingFilterSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::edgePreservingFilter(src, dst, flags, sigmaS, sigmaR);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value PencilSketchSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   float sigmaS = OptFloat(info, 1, 60.0f);
   float sigmaR = OptFloat(info, 2, 0.07f);
@@ -173,24 +173,24 @@ Napi::Value PencilSketchSync(const Napi::CallbackInfo& info) {
   cv::Mat dst1, dst2;
   cv::pencilSketch(src, dst1, dst2, sigmaS, sigmaR, shadeFactor);
   return MakeTuple(env, {WrapMat(env, dst1), WrapMat(env, dst2)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value StylizationSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   float sigmaS = OptFloat(info, 1, 60.0f);
   float sigmaR = OptFloat(info, 2, 0.45f);
   cv::Mat dst;
   cv::stylization(src, dst, sigmaS, sigmaR);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SeamlessCloneSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat dst = UnwrapMat(env, info[1]);
   cv::Mat mask = UnwrapMat(env, info[2]);
@@ -199,12 +199,12 @@ Napi::Value SeamlessCloneSync(const Napi::CallbackInfo& info) {
   cv::Mat blend;
   cv::seamlessClone(src, dst, mask, p, blend, flags);
   return WrapMat(env, blend);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ColorChangeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = UnwrapMat(env, info[1]);
   float redMul = OptFloat(info, 2, 1.0f);
@@ -213,12 +213,12 @@ Napi::Value ColorChangeSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::colorChange(src, mask, dst, redMul, greenMul, blueMul);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value IlluminationChangeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = UnwrapMat(env, info[1]);
   float alpha = OptFloat(info, 2, 0.2f);
@@ -226,12 +226,12 @@ Napi::Value IlluminationChangeSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::illuminationChange(src, mask, dst, alpha, beta);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value TextureFlatteningSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = UnwrapMat(env, info[1]);
   float lowThreshold = OptFloat(info, 2, 30.0f);
@@ -240,46 +240,46 @@ Napi::Value TextureFlatteningSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::textureFlattening(src, mask, dst, lowThreshold, highThreshold, kernelSize);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value DecolorSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat grayscale, colorBoost;
   cv::decolor(src, grayscale, colorBoost);
   return MakeTuple(env, {WrapMat(env, grayscale), WrapMat(env, colorBoost)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateMergeMertens(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   float contrastWeight = OptFloat(info, 0, 1.0f);
   float saturationWeight = OptFloat(info, 1, 1.0f);
   float exposureWeight = OptFloat(info, 2, 0.0f);
   return WrapWith<MergeMertensWrap>(env, "MergeMertens", [&](MergeMertensWrap* w) {
     w->SetPtr(cv::createMergeMertens(contrastWeight, saturationWeight, exposureWeight));
   });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateTonemapDrago(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   float gamma = OptFloat(info, 0, 1.0f);
   float saturation = OptFloat(info, 1, 1.0f);
   float bias = OptFloat(info, 2, 0.85f);
   return WrapWith<TonemapWrap>(env, "Tonemap", [&](TonemapWrap* w) {
     w->SetPtr(cv::createTonemapDrago(gamma, saturation, bias));
   });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateTonemapReinhard(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   float gamma = OptFloat(info, 0, 1.0f);
   float intensity = OptFloat(info, 1, 0.0f);
   float lightAdapt = OptFloat(info, 2, 1.0f);
@@ -287,7 +287,7 @@ Napi::Value CreateTonemapReinhard(const Napi::CallbackInfo& info) {
   return WrapWith<TonemapWrap>(env, "Tonemap", [&](TonemapWrap* w) {
     w->SetPtr(cv::createTonemapReinhard(gamma, intensity, lightAdapt, colorAdapt));
   });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -318,4 +318,4 @@ void RegisterPhotoOps(Napi::Env env, Napi::Object exports) {
   exports.Set("createTonemapReinhard", Napi::Function::New(env, CreateTonemapReinhard));
 }
 
-}  // namespace tayra
+}  // namespace tayracv

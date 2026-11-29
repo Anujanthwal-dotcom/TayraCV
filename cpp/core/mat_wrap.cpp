@@ -3,7 +3,7 @@
 #include "common/type_convert.hpp"
 #include <cstring>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -107,7 +107,7 @@ Napi::Function MatWrap::Init(Napi::Env env) {
 
 MatWrap::MatWrap(const Napi::CallbackInfo& info) : Napi::ObjectWrap<MatWrap>(info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   if (info.Length() == 0) {
     return;
   }
@@ -126,7 +126,7 @@ MatWrap::MatWrap(const Napi::CallbackInfo& info) : Napi::ObjectWrap<MatWrap>(inf
   }
   throw Napi::TypeError::New(
       env, "Expected new MatWrap() or new MatWrap(rows, cols, type, fill?)");
-  TAYRA_CATCH_VOID(env)
+  TAYRACV_CATCH_VOID(env)
 }
 
 MatWrap::~MatWrap() {
@@ -153,37 +153,37 @@ void MatWrap::UpdateExternalMemory(Napi::Env env) {
 
 Napi::Value MatWrap::Zeros(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int rows = info[0].As<Napi::Number>().Int32Value();
   int cols = info[1].As<Napi::Number>().Int32Value();
   int type = info[2].As<Napi::Number>().Int32Value();
   return WrapMat(env, cv::Mat::zeros(rows, cols, type));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::Ones(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int rows = info[0].As<Napi::Number>().Int32Value();
   int cols = info[1].As<Napi::Number>().Int32Value();
   int type = info[2].As<Napi::Number>().Int32Value();
   return WrapMat(env, cv::Mat::ones(rows, cols, type));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::Eye(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int rows = info[0].As<Napi::Number>().Int32Value();
   int cols = info[1].As<Napi::Number>().Int32Value();
   int type = info[2].As<Napi::Number>().Int32Value();
   return WrapMat(env, cv::Mat::eye(rows, cols, type));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::FromBuffer(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   if (info.Length() < 4) {
     throw Napi::TypeError::New(
         env, "fromBuffer requires (rows, cols, type, bufferOrTypedArray)");
@@ -223,7 +223,7 @@ Napi::Value MatWrap::FromBuffer(const Napi::CallbackInfo& info) {
     std::memcpy(dst.data, srcPtr, expected);
   }
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::GetRows(const Napi::CallbackInfo& info) {
@@ -285,19 +285,19 @@ Napi::Value MatWrap::GetIsContinuous(const Napi::CallbackInfo& info) {
 
 Napi::Value MatWrap::ToBuffer(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   if (mat_.empty()) {
     return Napi::Buffer<uint8_t>::New(env, 0);
   }
   cv::Mat src = mat_.isContinuous() ? mat_ : mat_.clone();
   size_t bytes = src.total() * src.elemSize();
   return Napi::Buffer<uint8_t>::Copy(env, src.data, bytes);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::ToTypedArray(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   switch (mat_.depth()) {
     case CV_8U:
       return CopyToTypedArray<uint8_t>(env, mat_);
@@ -316,12 +316,12 @@ Napi::Value MatWrap::ToTypedArray(const Napi::CallbackInfo& info) {
     default:
       throw Napi::Error::New(env, "Unsupported Mat depth for toTypedArray()");
   }
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::At(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int row = info[0].As<Napi::Number>().Int32Value();
   int col = info[1].As<Napi::Number>().Int32Value();
   ValidatePixelCoords(env, mat_, row, col);
@@ -344,12 +344,12 @@ Napi::Value MatWrap::At(const Napi::CallbackInfo& info) {
     default:
       throw Napi::Error::New(env, "Unsupported Mat depth for at()");
   }
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::Set(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int row = info[0].As<Napi::Number>().Int32Value();
   int col = info[1].As<Napi::Number>().Int32Value();
   ValidatePixelCoords(env, mat_, row, col);
@@ -380,27 +380,27 @@ Napi::Value MatWrap::Set(const Napi::CallbackInfo& info) {
       throw Napi::Error::New(env, "Unsupported Mat depth for set()");
   }
   return info.This();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::Roi(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Rect rect = ToRect(env, info[0]);
   return WrapMat(env, mat_(rect));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::Clone(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapMat(env, mat_.clone());
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::CopyTo(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   if (info.Length() == 0 || info[0].IsUndefined()) {
     return WrapMat(env, mat_.clone());
   }
@@ -414,12 +414,12 @@ Napi::Value MatWrap::CopyTo(const Napi::CallbackInfo& info) {
   auto* dstWrap = Napi::ObjectWrap<MatWrap>::Unwrap(info[0].As<Napi::Object>());
   dstWrap->UpdateExternalMemory(env);
   return info[0];
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::ConvertTo(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int rtype = info[0].As<Napi::Number>().Int32Value();
   double alpha = (info.Length() >= 2 && info[1].IsNumber())
                      ? info[1].As<Napi::Number>().DoubleValue()
@@ -430,27 +430,27 @@ Napi::Value MatWrap::ConvertTo(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   mat_.convertTo(dst, rtype, alpha, beta);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::Reshape(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int cn = info[0].As<Napi::Number>().Int32Value();
   int rows = (info.Length() >= 2 && info[1].IsNumber())
                  ? info[1].As<Napi::Number>().Int32Value()
                  : 0;
   return WrapMat(env, mat_.reshape(cn, rows));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MatWrap::Release(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   mat_.release();
   UpdateExternalMemory(env);
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
-}  // namespace tayra
+}  // namespace tayracv

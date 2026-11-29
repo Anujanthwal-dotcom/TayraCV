@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -54,38 +54,38 @@ Napi::Value WrapImencode(Napi::Env env, const ImencodeOut& res) {
 
 Napi::Value ImreadSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string filename = info[0].As<Napi::String>().Utf8Value();
   int flags = OptInt(info, 1, cv::IMREAD_COLOR);
   return WrapOptionalImage(env, cv::imread(filename, flags));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImreadAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string filename = info[0].As<Napi::String>().Utf8Value();
   int flags = OptInt(info, 1, cv::IMREAD_COLOR);
   return QueueAsync<cv::Mat>(
       env,
       [filename, flags]() { return cv::imread(filename, flags); },
       [](Napi::Env e, cv::Mat&& m) { return WrapOptionalImage(e, m); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImwriteSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string filename = info[0].As<Napi::String>().Utf8Value();
   cv::Mat img = UnwrapMat(env, info[1]);
   std::vector<int> params = HasArg(info, 2) ? ToIntVector(env, info[2]) : std::vector<int>{};
   return Napi::Boolean::New(env, cv::imwrite(filename, img, params));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImwriteAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string filename = info[0].As<Napi::String>().Utf8Value();
   cv::Mat img = UnwrapMat(env, info[1]);
   std::vector<int> params = HasArg(info, 2) ? ToIntVector(env, info[2]) : std::vector<int>{};
@@ -93,45 +93,45 @@ Napi::Value ImwriteAsync(const Napi::CallbackInfo& info) {
       env,
       [filename, img, params]() { return cv::imwrite(filename, img, params); },
       [](Napi::Env e, bool&& ok) { return Napi::Boolean::New(e, ok); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImdecodeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<uint8_t> buf = ExtractBytes(env, info[0]);
   int flags = OptInt(info, 1, cv::IMREAD_COLOR);
   return WrapOptionalImage(env, cv::imdecode(buf, flags));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImdecodeAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<uint8_t> buf = ExtractBytes(env, info[0]);
   int flags = OptInt(info, 1, cv::IMREAD_COLOR);
   return QueueAsync<cv::Mat>(
       env,
       [buf = std::move(buf), flags]() { return cv::imdecode(buf, flags); },
       [](Napi::Env e, cv::Mat&& m) { return WrapOptionalImage(e, m); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImencodeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string ext = info[0].As<Napi::String>().Utf8Value();
   cv::Mat img = UnwrapMat(env, info[1]);
   std::vector<int> params = HasArg(info, 2) ? ToIntVector(env, info[2]) : std::vector<int>{};
   ImencodeOut res;
   res.ok = cv::imencode(ext, img, res.bytes, params);
   return WrapImencode(env, res);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImencodeAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string ext = info[0].As<Napi::String>().Utf8Value();
   cv::Mat img = UnwrapMat(env, info[1]);
   std::vector<int> params = HasArg(info, 2) ? ToIntVector(env, info[2]) : std::vector<int>{};
@@ -143,30 +143,30 @@ Napi::Value ImencodeAsync(const Napi::CallbackInfo& info) {
         return res;
       },
       [](Napi::Env e, ImencodeOut&& res) { return WrapImencode(e, res); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value HaveImageReaderSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return Napi::Boolean::New(env, cv::haveImageReader(info[0].As<Napi::String>().Utf8Value()));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value HaveImageWriterSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return Napi::Boolean::New(env, cv::haveImageWriter(info[0].As<Napi::String>().Utf8Value()));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImcountSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string filename = info[0].As<Napi::String>().Utf8Value();
   int flags = OptInt(info, 1, cv::IMREAD_ANYCOLOR);
   return Napi::Number::New(env, static_cast<double>(cv::imcount(filename, flags)));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -185,4 +185,4 @@ void RegisterImgcodecsOps(Napi::Env env, Napi::Object exports) {
   exports.Set("imcount", Napi::Function::New(env, ImcountSync));
 }
 
-}  // namespace tayra
+}  // namespace tayracv

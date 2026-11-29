@@ -4,7 +4,7 @@
 #include <opencv2/core.hpp>
 #include <cstdint>
 
-namespace tayra {
+namespace tayracv {
 
 class MatWrap : public Napi::ObjectWrap<MatWrap> {
  public:
@@ -55,4 +55,4 @@ class MatWrap : public Napi::ObjectWrap<MatWrap> {
   Napi::Value Release(const Napi::CallbackInfo& info);
 };
 
-}  // namespace tayra
+}  // namespace tayracv

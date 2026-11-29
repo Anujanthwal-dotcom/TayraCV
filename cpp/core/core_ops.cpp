@@ -6,7 +6,7 @@
 #include <variant>
 #include <vector>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -68,7 +68,7 @@ cv::Mat RunBinaryOp(BinaryOpKind kind,
 template <BinaryOpKind Kind, bool HasScale = false>
 Napi::Value BinaryOpSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   MatOrScalar src2 = UnwrapMatOrScalar(env, info[1]);
   if constexpr (HasScale) {
@@ -80,13 +80,13 @@ Napi::Value BinaryOpSync(const Napi::CallbackInfo& info) {
     int dtype = OptInt(info, 3, -1);
     return WrapMat(env, RunBinaryOp(Kind, src1, src2, mask, dtype));
   }
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 template <BinaryOpKind Kind, bool HasScale = false>
 Napi::Value BinaryOpAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   MatOrScalar src2 = UnwrapMatOrScalar(env, info[1]);
   if constexpr (HasScale) {
@@ -108,22 +108,22 @@ Napi::Value BinaryOpAsync(const Napi::CallbackInfo& info) {
         },
         [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
   }
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SplitSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   std::vector<cv::Mat> channels;
   cv::split(src, channels);
   return FromMatVector(env, channels);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SplitAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   return QueueAsync<std::vector<cv::Mat>>(
       env,
@@ -133,22 +133,22 @@ Napi::Value SplitAsync(const Napi::CallbackInfo& info) {
         return channels;
       },
       [](Napi::Env e, std::vector<cv::Mat>&& ch) { return FromMatVector(e, ch); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MergeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<cv::Mat> mats = ToMatVector(env, info[0]);
   cv::Mat dst;
   cv::merge(mats, dst);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MergeAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<cv::Mat> mats = ToMatVector(env, info[0]);
   return QueueAsync<cv::Mat>(
       env,
@@ -158,22 +158,22 @@ Napi::Value MergeAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value HconcatSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<cv::Mat> mats = ToMatVector(env, info[0]);
   cv::Mat dst;
   cv::hconcat(mats, dst);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value HconcatAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<cv::Mat> mats = ToMatVector(env, info[0]);
   return QueueAsync<cv::Mat>(
       env,
@@ -183,22 +183,22 @@ Napi::Value HconcatAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value VconcatSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<cv::Mat> mats = ToMatVector(env, info[0]);
   cv::Mat dst;
   cv::vconcat(mats, dst);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value VconcatAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<cv::Mat> mats = ToMatVector(env, info[0]);
   return QueueAsync<cv::Mat>(
       env,
@@ -208,23 +208,23 @@ Napi::Value VconcatAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FlipSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   int flipCode = info[1].As<Napi::Number>().Int32Value();
   cv::Mat dst;
   cv::flip(src, dst, flipCode);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value FlipAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   int flipCode = info[1].As<Napi::Number>().Int32Value();
   return QueueAsync<cv::Mat>(
@@ -235,23 +235,23 @@ Napi::Value FlipAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value RotateSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   int rotateCode = info[1].As<Napi::Number>().Int32Value();
   cv::Mat dst;
   cv::rotate(src, dst, rotateCode);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value RotateAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   int rotateCode = info[1].As<Napi::Number>().Int32Value();
   return QueueAsync<cv::Mat>(
@@ -262,22 +262,22 @@ Napi::Value RotateAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value TransposeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat dst;
   cv::transpose(src, dst);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value TransposeAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   return QueueAsync<cv::Mat>(
       env,
@@ -287,12 +287,12 @@ Napi::Value TransposeAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value AddWeightedSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   double alpha = info[1].As<Napi::Number>().DoubleValue();
   cv::Mat src2 = UnwrapMat(env, info[2]);
@@ -302,12 +302,12 @@ Napi::Value AddWeightedSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::addWeighted(src1, alpha, src2, beta, gamma, dst, dtype);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value AddWeightedAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   double alpha = info[1].As<Napi::Number>().DoubleValue();
   cv::Mat src2 = UnwrapMat(env, info[2]);
@@ -322,23 +322,23 @@ Napi::Value AddWeightedAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value AbsdiffSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   MatOrScalar src2 = UnwrapMatOrScalar(env, info[1]);
   cv::Mat dst;
   std::visit([&](const auto& rhs) { cv::absdiff(src1, rhs, dst); }, src2);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value AbsdiffAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   MatOrScalar src2 = UnwrapMatOrScalar(env, info[1]);
   return QueueAsync<cv::Mat>(
@@ -349,23 +349,23 @@ Napi::Value AbsdiffAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value BitwiseNotSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = OptMat(info, 1);
   cv::Mat dst;
   cv::bitwise_not(src, dst, mask);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value BitwiseNotAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = OptMat(info, 1);
   return QueueAsync<cv::Mat>(
@@ -376,7 +376,7 @@ Napi::Value BitwiseNotAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 struct MinMaxLocResult {
@@ -397,18 +397,18 @@ Napi::Value ToJsMinMaxLocTuple(Napi::Env env, const MinMaxLocResult& r) {
 
 Napi::Value MinMaxLocSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = OptMat(info, 1);
   MinMaxLocResult r;
   cv::minMaxLoc(src, &r.minVal, &r.maxVal, &r.minLoc, &r.maxLoc, mask);
   return ToJsMinMaxLocTuple(env, r);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MinMaxLocAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = OptMat(info, 1);
   return QueueAsync<MinMaxLocResult>(
@@ -419,28 +419,28 @@ Napi::Value MinMaxLocAsync(const Napi::CallbackInfo& info) {
         return r;
       },
       [](Napi::Env e, MinMaxLocResult&& r) { return ToJsMinMaxLocTuple(e, r); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MeanSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = OptMat(info, 1);
   return FromScalar(env, cv::mean(src, mask), 4);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MeanAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = OptMat(info, 1);
   return QueueAsync<cv::Scalar>(
       env,
       [src, mask]() { return cv::mean(src, mask); },
       [](Napi::Env e, cv::Scalar&& s) { return FromScalar(e, s, 4); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 struct MeanStdDevResult {
@@ -454,18 +454,18 @@ Napi::Value ToJsMeanStdDevTuple(Napi::Env env, const MeanStdDevResult& r) {
 
 Napi::Value MeanStdDevSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = OptMat(info, 1);
   MeanStdDevResult r;
   cv::meanStdDev(src, r.mean, r.stddev, mask);
   return ToJsMeanStdDevTuple(env, r);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MeanStdDevAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat mask = OptMat(info, 1);
   return QueueAsync<MeanStdDevResult>(
@@ -476,12 +476,12 @@ Napi::Value MeanStdDevAsync(const Napi::CallbackInfo& info) {
         return r;
       },
       [](Napi::Env e, MeanStdDevResult&& r) { return ToJsMeanStdDevTuple(e, r); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value NormSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   bool hasSrc2 = info.Length() >= 2 && IsMat(env, info[1]);
   if (hasSrc2) {
@@ -493,12 +493,12 @@ Napi::Value NormSync(const Napi::CallbackInfo& info) {
   int normType = OptInt(info, 1, cv::NORM_L2);
   cv::Mat mask = OptMat(info, 2);
   return Napi::Number::New(env, cv::norm(src1, normType, mask));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value NormAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   bool hasSrc2 = info.Length() >= 2 && IsMat(env, info[1]);
   if (hasSrc2) {
@@ -516,33 +516,33 @@ Napi::Value NormAsync(const Napi::CallbackInfo& info) {
       env,
       [src1, normType, mask]() { return cv::norm(src1, normType, mask); },
       [](Napi::Env e, double&& val) { return Napi::Number::New(e, val); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CountNonZeroSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   return Napi::Number::New(env, cv::countNonZero(src));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CountNonZeroAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   return QueueAsync<int>(
       env,
       [src]() { return cv::countNonZero(src); },
       [](Napi::Env e, int&& count) { return Napi::Number::New(e, count); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 // --- Additional Core Python-Parity Functions ---
 
 Napi::Value NormalizeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   double alpha = OptDouble(info, 1, 1.0);
   double beta = OptDouble(info, 2, 0.0);
@@ -552,12 +552,12 @@ Napi::Value NormalizeSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::normalize(src, dst, alpha, beta, normType, dtype, mask);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value NormalizeAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   double alpha = OptDouble(info, 1, 1.0);
   double beta = OptDouble(info, 2, 0.0);
@@ -572,24 +572,24 @@ Napi::Value NormalizeAsync(const Napi::CallbackInfo& info) {
         return dst;
       },
       [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ConvertScaleAbsSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   double alpha = OptDouble(info, 1, 1.0);
   double beta = OptDouble(info, 2, 0.0);
   cv::Mat dst;
   cv::convertScaleAbs(src, dst, alpha, beta);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value InRangeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   MatOrScalar lower = UnwrapMatOrScalar(env, info[1]);
   MatOrScalar upper = UnwrapMatOrScalar(env, info[2]);
@@ -599,57 +599,57 @@ Napi::Value InRangeSync(const Napi::CallbackInfo& info) {
       lower,
       upper);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value LutSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat lut = UnwrapMat(env, info[1]);
   cv::Mat dst;
   cv::LUT(src, lut, dst);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MinSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   MatOrScalar src2 = UnwrapMatOrScalar(env, info[1]);
   cv::Mat dst;
   std::visit([&](const auto& rhs) { cv::min(src1, rhs, dst); }, src2);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MaxSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   MatOrScalar src2 = UnwrapMatOrScalar(env, info[1]);
   cv::Mat dst;
   std::visit([&](const auto& rhs) { cv::max(src1, rhs, dst); }, src2);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CompareSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   MatOrScalar src2 = UnwrapMatOrScalar(env, info[1]);
   int cmpop = info[2].As<Napi::Number>().Int32Value();
   cv::Mat dst;
   std::visit([&](const auto& rhs) { cv::compare(src1, rhs, dst, cmpop); }, src2);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ReduceSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   int dim = info[1].As<Napi::Number>().Int32Value();
   int rtype = info[2].As<Napi::Number>().Int32Value();
@@ -657,12 +657,12 @@ Napi::Value ReduceSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::reduce(src, dst, dim, rtype, dtype);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value GemmSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   cv::Mat src2 = UnwrapMat(env, info[1]);
   double alpha = info[2].As<Napi::Number>().DoubleValue();
@@ -672,67 +672,67 @@ Napi::Value GemmSync(const Napi::CallbackInfo& info) {
   cv::Mat dst;
   cv::gemm(src1, src2, alpha, src3, beta, dst, flags);
   return WrapMat(env, dst);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SolveSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src1 = UnwrapMat(env, info[0]);
   cv::Mat src2 = UnwrapMat(env, info[1]);
   int flags = OptInt(info, 2, cv::DECOMP_LU);
   cv::Mat dst;
   bool ok = cv::solve(src1, src2, dst, flags);
   return MakeTuple(env, {Napi::Boolean::New(env, ok), WrapMat(env, dst)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value InvertSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   int flags = OptInt(info, 1, cv::DECOMP_LU);
   cv::Mat dst;
   double det = cv::invert(src, dst, flags);
   return MakeTuple(env, {Napi::Number::New(env, det), WrapMat(env, dst)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value EigenSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   cv::Mat eigenvalues, eigenvectors;
   bool ok = cv::eigen(src, eigenvalues, eigenvectors);
   return MakeTuple(
       env,
       {Napi::Boolean::New(env, ok), WrapMat(env, eigenvalues), WrapMat(env, eigenvectors)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SvdecompSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat src = UnwrapMat(env, info[0]);
   int flags = OptInt(info, 1, 0);
   cv::Mat w, u, vt;
   cv::SVDecomp(src, w, u, vt, flags);
   return MakeTuple(env, {WrapMat(env, w), WrapMat(env, u), WrapMat(env, vt)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value DeterminantSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return Napi::Number::New(env, cv::determinant(UnwrapMat(env, info[0])));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value TraceSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return FromScalar(env, cv::trace(UnwrapMat(env, info[0])), 4);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 struct KmeansOut {
@@ -743,7 +743,7 @@ struct KmeansOut {
 
 Napi::Value KmeansSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat data = UnwrapMat(env, info[0]);
   int K = info[1].As<Napi::Number>().Int32Value();
   cv::Mat bestLabels = OptMat(info, 2);
@@ -756,12 +756,12 @@ Napi::Value KmeansSync(const Napi::CallbackInfo& info) {
                    {Napi::Number::New(env, compactness),
                     WrapMat(env, bestLabels),
                     WrapMat(env, centers)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value KmeansAsync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat data = UnwrapMat(env, info[0]);
   int K = info[1].As<Napi::Number>().Int32Value();
   cv::Mat bestLabels = OptMat(info, 2).clone();
@@ -783,49 +783,49 @@ Napi::Value KmeansAsync(const Napi::CallbackInfo& info) {
                           WrapMat(e, out.labels),
                           WrapMat(e, out.centers)});
       });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value PcaComputeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat data = UnwrapMat(env, info[0]);
   cv::Mat mean = OptMat(info, 1);
   int maxComponents = OptInt(info, 2, 0);
   cv::Mat eigenvectors;
   cv::PCACompute(data, mean, eigenvectors, maxComponents);
   return MakeTuple(env, {WrapMat(env, mean), WrapMat(env, eigenvectors)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value RanduSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat& dst = UnwrapMatRef(env, info[0]);
   MatOrScalar low = UnwrapMatOrScalar(env, info[1]);
   MatOrScalar high = UnwrapMatOrScalar(env, info[2]);
   std::visit([&](const auto& lo, const auto& hi) { cv::randu(dst, lo, hi); }, low, high);
   return info[0];
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value RandnSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat& dst = UnwrapMatRef(env, info[0]);
   MatOrScalar mean = UnwrapMatOrScalar(env, info[1]);
   MatOrScalar stddev = UnwrapMatOrScalar(env, info[2]);
   std::visit([&](const auto& m, const auto& s) { cv::randn(dst, m, s); }, mean, stddev);
   return info[0];
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SetRngSeedSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::setRNGSeed(info[0].As<Napi::Number>().Int32Value());
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -904,4 +904,4 @@ void RegisterCoreOps(Napi::Env env, Napi::Object exports) {
   exports.Set("setRNGSeed", Napi::Function::New(env, SetRngSeedSync));
 }
 
-}  // namespace tayra
+}  // namespace tayracv

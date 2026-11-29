@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace tayra {
+namespace tayracv {
 
 cv::Point ToPoint(Napi::Env env, Napi::Value val);
 Napi::Object FromPoint(Napi::Env env, const cv::Point& pt);
@@ -111,4 +111,4 @@ inline Napi::Array MakeTuple(Napi::Env env, std::initializer_list<Napi::Value> i
   return arr;
 }
 
-}  // namespace tayra
+}  // namespace tayracv

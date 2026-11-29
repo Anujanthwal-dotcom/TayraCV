@@ -64,7 +64,7 @@ describe('Production safety guarantees', () => {
   });
 
   it('completes unretained *Async operations safely without dangling C++ this', async () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayra-gc-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayracv-gc-'));
     const aviPath = path.join(tmpDir, 'gc.avi');
     try {
       const writer = new VideoWriter(aviPath, VideoWriter.fourcc('M', 'J', 'P', 'G'), 10, [32, 24]);

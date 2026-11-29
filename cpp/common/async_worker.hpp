@@ -6,7 +6,7 @@
 #include <functional>
 #include <utility>
 
-namespace tayra {
+namespace tayracv {
 
 template <typename T>
 class LambdaAsyncWorker : public Napi::AsyncWorker {
@@ -116,4 +116,4 @@ inline Napi::Promise QueueAsyncVoid(
   return promise;
 }
 
-}  // namespace tayra
+}  // namespace tayracv

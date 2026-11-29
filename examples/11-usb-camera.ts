@@ -142,7 +142,7 @@ async function main(): Promise<void> {
     `Opened camera ${String(source)} at ${actualW}x${actualH} @ ${actualFps}fps (gui=${!headless})`
   );
 
-  const windowName = 'Tayra USB Camera (press q or Esc to quit)';
+  const windowName = 'TayraCV USB Camera (press q or Esc to quit)';
   let count = 0;
   const startMs = performance.now();
 

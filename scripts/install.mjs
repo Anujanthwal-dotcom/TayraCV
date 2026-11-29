@@ -14,23 +14,23 @@ const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8
 const platform = process.platform;
 const arch = process.arch;
 const prebuildDir = path.join(rootDir, 'prebuilds', `${platform}-${arch}`);
-const prebuildNode = path.join(prebuildDir, 'tayra.node');
+const prebuildNode = path.join(prebuildDir, 'tayra-cv.node');
 
 function getBaseReleaseUrl() {
   const base =
-    process.env.TAYRA_PREBUILD_MIRROR ||
-    `https://github.com/Anujanthwal-dotcom/Tayra/releases/download/v${pkg.version}`;
+    process.env.TAYRACV_PREBUILD_MIRROR ||
+    `https://github.com/Anujanthwal-dotcom/TayraCV/releases/download/v${pkg.version}`;
   return base.replace(/\/$/, '');
 }
 
 function getCandidateFilenames() {
-  if (platform === 'linux' && process.env.TAYRA_GUI === '1' && process.env.TAYRA_HEADLESS !== '1') {
+  if (platform === 'linux' && process.env.TAYRACV_GUI === '1' && process.env.TAYRACV_HEADLESS !== '1') {
     return [
-      `tayra-v${pkg.version}-napi-v8-${platform}-${arch}-gui.tar.gz`,
-      `tayra-v${pkg.version}-napi-v8-${platform}-${arch}.tar.gz`,
+      `tayra-cv-v${pkg.version}-napi-v8-${platform}-${arch}-gui.tar.gz`,
+      `tayra-cv-v${pkg.version}-napi-v8-${platform}-${arch}.tar.gz`,
     ];
   }
-  return [`tayra-v${pkg.version}-napi-v8-${platform}-${arch}.tar.gz`];
+  return [`tayra-cv-v${pkg.version}-napi-v8-${platform}-${arch}.tar.gz`];
 }
 
 function parseSha256Sums(text) {
@@ -69,7 +69,7 @@ async function tryDownloadPrebuild() {
   const baseUrl = getBaseReleaseUrl();
   const checksums = await fetchChecksumMap(baseUrl);
   if (!checksums || checksums.size === 0) {
-    console.warn(`[tayra:install] SHA256SUMS.txt unavailable at ${baseUrl}; skipping prebuild download.`);
+    console.warn(`[tayracv:install] SHA256SUMS.txt unavailable at ${baseUrl}; skipping prebuild download.`);
     return false;
   }
 
@@ -81,7 +81,7 @@ async function tryDownloadPrebuild() {
     const url = `${baseUrl}/${filename}`;
     const tmpTar = path.join(prebuildDir, `${filename}.tmp`);
     try {
-      console.log(`[tayra:install] Downloading prebuilt binary: ${url}`);
+      console.log(`[tayracv:install] Downloading prebuilt binary: ${url}`);
       const res = await fetch(url, { redirect: 'follow' });
       if (!res.ok || !res.body) {
         continue;
@@ -96,7 +96,7 @@ async function tryDownloadPrebuild() {
           `SHA-256 mismatch for ${filename}: expected ${expectedHash}, got ${actualHash}`
         );
       }
-      console.log(`[tayra:install] Verified SHA-256 for ${filename}`);
+      console.log(`[tayracv:install] Verified SHA-256 for ${filename}`);
 
       execFileSync('tar', ['-xzf', path.basename(tmpTar)], {
         cwd: prebuildDir,
@@ -109,14 +109,14 @@ async function tryDownloadPrebuild() {
       if (err.message.includes('SHA-256 mismatch')) {
         throw err;
       }
-      console.warn(`[tayra:install] Prebuild download unavailable (${err.message})`);
+      console.warn(`[tayracv:install] Prebuild download unavailable (${err.message})`);
     }
   }
   return false;
 }
 
 function buildFromSource() {
-  console.log('[tayra:install] Falling back to static OpenCV + cmake-js source build...');
+  console.log('[tayracv:install] Falling back to static OpenCV + cmake-js source build...');
   const buildOpencv = spawnSync(process.execPath, [path.join(__dirname, 'build-opencv.mjs')], {
     cwd: rootDir,
     stdio: 'inherit',
@@ -143,25 +143,25 @@ function buildFromSource() {
 }
 
 async function main() {
-  if (process.env.TAYRA_SKIP_INSTALL === '1') {
-    console.log('[tayra:install] Skipping install hook (TAYRA_SKIP_INSTALL=1).');
+  if (process.env.TAYRACV_SKIP_INSTALL === '1') {
+    console.log('[tayracv:install] Skipping install hook (TAYRACV_SKIP_INSTALL=1).');
     return;
   }
 
   // In a local source checkout (where src/ exists), let `pnpm build` drive native compilation
-  // unless TAYRA_FORCE_INSTALL=1 is set.
-  if (fs.existsSync(path.join(rootDir, 'src')) && process.env.TAYRA_FORCE_INSTALL !== '1') {
-    console.log('[tayra:install] Local development checkout detected; run "pnpm build" to compile.');
+  // unless TAYRACV_FORCE_INSTALL=1 is set.
+  if (fs.existsSync(path.join(rootDir, 'src')) && process.env.TAYRACV_FORCE_INSTALL !== '1') {
+    console.log('[tayracv:install] Local development checkout detected; run "pnpm build" to compile.');
     return;
   }
 
   if (fs.existsSync(prebuildNode)) {
-    console.log(`[tayra:install] Found local prebuild: ${prebuildNode}`);
+    console.log(`[tayracv:install] Found local prebuild: ${prebuildNode}`);
     return;
   }
 
   if (await tryDownloadPrebuild()) {
-    console.log(`[tayra:install] Installed prebuild at ${prebuildNode}`);
+    console.log(`[tayracv:install] Installed prebuild at ${prebuildNode}`);
     return;
   }
 
@@ -169,6 +169,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[tayra:install] Failed:', err);
+  console.error('[tayracv:install] Failed:', err);
   process.exit(1);
 });

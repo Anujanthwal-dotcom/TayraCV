@@ -70,13 +70,13 @@ function loadNativeAddon(): NativeAddon {
   const req = createRequire(import.meta.url);
 
   const candidates: string[] = [];
-  if (process.env.TAYRA_PREBUILD_PATH) {
-    candidates.push(path.resolve(process.env.TAYRA_PREBUILD_PATH));
+  if (process.env.TAYRACV_PREBUILD_PATH) {
+    candidates.push(path.resolve(process.env.TAYRACV_PREBUILD_PATH));
   }
   candidates.push(
-    path.join(pkgRoot, 'prebuilds', `${process.platform}-${process.arch}`, 'tayra.node'),
-    path.join(pkgRoot, 'build', 'Release', 'tayra.node'),
-    path.join(pkgRoot, 'build', 'Debug', 'tayra.node')
+    path.join(pkgRoot, 'prebuilds', `${process.platform}-${process.arch}`, 'tayra-cv.node'),
+    path.join(pkgRoot, 'build', 'Release', 'tayra-cv.node'),
+    path.join(pkgRoot, 'build', 'Debug', 'tayra-cv.node')
   );
 
   const errors: string[] = [];
@@ -92,7 +92,7 @@ function loadNativeAddon(): NativeAddon {
   }
 
   throw new Error(
-    `Failed to load native tayra.node addon. Checked:\n${candidates.map((c) => `  - ${c}`).join('\n')}` +
+    `Failed to load native tayra-cv.node addon. Checked:\n${candidates.map((c) => `  - ${c}`).join('\n')}` +
       (errors.length ? `\nLoad errors:\n${errors.join('\n')}` : '\nRun "pnpm build" to compile the native addon.')
   );
 }

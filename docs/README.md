@@ -1,6 +1,6 @@
-# Tayra Developer Documentation
+# TayraCV Developer Documentation
 
-Developer guides and API snippets for **tayra** (`tayra`), native Node.js / TypeScript bindings for statically linked OpenCV 4.10.0 via N-API v8 (`node-addon-api`).
+Developer guides and API snippets for **TayraCV** (`tayra-cv`), native Node.js / TypeScript bindings for statically linked OpenCV 4.10.0 via N-API v8 (`node-addon-api`).
 
 ## Documentation Map
 
@@ -10,7 +10,7 @@ Developer guides and API snippets for **tayra** (`tayra`), native Node.js / Type
 | [Mat & Memory Model](./mat-and-memory.md) | Creating `Mat` instances, Buffer/TypedArray interop, 2D/3D/4D `shape`, `using` / `.release()`, `worker_threads` |
 | [API Reference](./api-reference.md) | Copy-pasteable TypeScript code snippets and exports for all 13 OpenCV modules |
 | [Video & USB Cameras](./video-and-cameras.md) | USB/V4L2 camera selection, `MJPG` tuning, `readAsync()`, `VideoWriter`, and `highgui` live windows |
-| [Architecture & Contributing](./architecture.md) | C++ N-API patterns (`QueueAsync`, `TayraInstanceData`), static OpenCV build commands, `ldd` checks, CI/releases |
+| [Architecture & Contributing](./architecture.md) | C++ N-API patterns (`QueueAsync`, `TayraCVInstanceData`), static OpenCV build commands, `ldd` checks, CI/releases |
 
 ## Quick Verification Commands
 

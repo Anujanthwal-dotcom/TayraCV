@@ -13,13 +13,13 @@ import cv, {
 } from '../dist/index.js';
 
 // 2. Drawing, in-memory PNG/JPEG/WebP encode/decode, and file I/O (sync + async)
-assert.equal(cv.imread('/tmp/non-existent-tayra-example.png'), null);
+assert.equal(cv.imread('/tmp/non-existent-tayracv-example.png'), null);
 
 const canvas: Mat = Mat.zeros(120, 180, CV_8UC3);
 canvas
   .rectangle([15, 15, 150, 90], [255, 128, 0], 2)
   .circle([90, 60], 25, [0, 255, 0], FILLED)
-  .putText('Tayra', [45, 112], FONT_HERSHEY_SIMPLEX, 0.7, [255, 255, 255], 2, LINE_AA);
+  .putText('TayraCV', [45, 112], FONT_HERSHEY_SIMPLEX, 0.7, [255, 255, 255], 2, LINE_AA);
 
 const [okPng, pngBuf]: [boolean, Buffer] = cv.imencode('.png', canvas);
 assert.equal(okPng, true);
@@ -36,7 +36,7 @@ assert.ok(decoded !== null);
 assert.deepEqual(decoded.shape, [120, 180, 3]);
 assert.deepEqual(decoded.at(60, 90), [0, 255, 0]);
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayra-ex02-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayracv-ex02-'));
 try {
   const outPath = path.join(tmpDir, 'out.png');
   assert.equal(await cv.imwriteAsync(outPath, canvas), true);

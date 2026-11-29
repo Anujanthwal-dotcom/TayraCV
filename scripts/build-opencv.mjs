@@ -26,12 +26,12 @@ function hasGtk3Dev() {
 }
 
 const explicitHeadless =
-  process.env.TAYRA_HEADLESS === '1' ||
+  process.env.TAYRACV_HEADLESS === '1' ||
   process.env.ENABLE_HEADLESS === '1' ||
   process.argv.includes('--headless');
 
 const explicitGui =
-  process.env.TAYRA_GUI === '1' ||
+  process.env.TAYRACV_GUI === '1' ||
   process.argv.includes('--gui');
 
 const headless = explicitHeadless
@@ -43,7 +43,7 @@ const headless = explicitHeadless
       : false;
 
 const modeTag = headless ? 'headless' : 'gui';
-const markerPath = path.join(installDir, `.tayra-opencv-${OPENCV_VERSION}-${modeTag}-full`);
+const markerPath = path.join(installDir, `.tayracv-opencv-${OPENCV_VERSION}-${modeTag}-full`);
 
 function findOpenCVConfig(dir) {
   const candidates = [
@@ -57,7 +57,7 @@ function findOpenCVConfig(dir) {
 }
 
 function run(cmd, args, cwd = rootDir) {
-  console.log(`[tayra:opencv] > ${cmd} ${args.join(' ')}`);
+  console.log(`[tayracv:opencv] > ${cmd} ${args.join(' ')}`);
   const res = spawnSync(cmd, args, { cwd, stdio: 'inherit' });
   if (res.status !== 0) {
     throw new Error(`Command failed (${res.status}): ${cmd} ${args.join(' ')}`);
@@ -65,7 +65,7 @@ function run(cmd, args, cwd = rootDir) {
 }
 
 async function downloadTarball(url, dest) {
-  console.log(`[tayra:opencv] Downloading OpenCV ${OPENCV_VERSION} from ${url}`);
+  console.log(`[tayracv:opencv] Downloading OpenCV ${OPENCV_VERSION} from ${url}`);
   const response = await fetch(url, { redirect: 'follow' });
   if (!response.ok || !response.body) {
     throw new Error(`Failed to download OpenCV ${OPENCV_VERSION}: HTTP ${response.status} ${response.statusText}`);
@@ -76,11 +76,11 @@ async function downloadTarball(url, dest) {
 }
 
 async function main() {
-  const force = process.argv.includes('--force') || process.env.TAYRA_FORCE_OPENCV === '1';
+  const force = process.argv.includes('--force') || process.env.TAYRACV_FORCE_OPENCV === '1';
   const redownload = process.argv.includes('--redownload');
 
   if (!force && !redownload && fs.existsSync(markerPath) && findOpenCVConfig(installDir)) {
-    console.log(`[tayra:opencv] Using cached OpenCV ${OPENCV_VERSION} (${modeTag}) at ${installDir}`);
+    console.log(`[tayracv:opencv] Using cached OpenCV ${OPENCV_VERSION} (${modeTag}) at ${installDir}`);
     return;
   }
 
@@ -92,7 +92,7 @@ async function main() {
   }
 
   if (!fs.existsSync(path.join(srcDir, 'CMakeLists.txt')) || redownload) {
-    console.log(`[tayra:opencv] Extracting ${archivePath} -> ${srcBaseDir}`);
+    console.log(`[tayracv:opencv] Extracting ${archivePath} -> ${srcBaseDir}`);
     execFileSync('tar', ['-xzf', archivePath, '-C', srcBaseDir], { stdio: 'inherit' });
   }
 
@@ -197,10 +197,10 @@ async function main() {
   run('cmake', ['--install', buildDir, '--config', 'Release']);
 
   fs.writeFileSync(markerPath, `${OPENCV_VERSION}-${modeTag}\n`, 'utf8');
-  console.log(`[tayra:opencv] OpenCV ${OPENCV_VERSION} (${modeTag}) static build installed at ${installDir}`);
+  console.log(`[tayracv:opencv] OpenCV ${OPENCV_VERSION} (${modeTag}) static build installed at ${installDir}`);
 }
 
 main().catch((err) => {
-  console.error('[tayra:opencv] Error:', err);
+  console.error('[tayracv:opencv] Error:', err);
   process.exit(1);
 });

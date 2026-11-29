@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -33,11 +33,11 @@ class CascadeClassifierWrap : public Napi::ObjectWrap<CascadeClassifierWrap> {
       : Napi::ObjectWrap<CascadeClassifierWrap>(info),
         state_(std::make_shared<State>()) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (info.Length() > 0 && info[0].IsString()) {
       state_->cc.load(info[0].As<Napi::String>().Utf8Value());
     }
-    TAYRA_CATCH_VOID(env)
+    TAYRACV_CATCH_VOID(env)
   }
 
  private:
@@ -49,10 +49,10 @@ class CascadeClassifierWrap : public Napi::ObjectWrap<CascadeClassifierWrap> {
 
   Napi::Value Load(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::Boolean::New(env, state_->cc.load(info[0].As<Napi::String>().Utf8Value()));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Empty(const Napi::CallbackInfo& info) {
@@ -62,7 +62,7 @@ class CascadeClassifierWrap : public Napi::ObjectWrap<CascadeClassifierWrap> {
 
   Napi::Value DetectMultiScale(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat image = UnwrapMat(env, info[0]);
     double scaleFactor = OptDouble(info, 1, 1.1);
     int minNeighbors = OptInt(info, 2, 3);
@@ -74,12 +74,12 @@ class CascadeClassifierWrap : public Napi::ObjectWrap<CascadeClassifierWrap> {
     state_->cc.detectMultiScale(
         image, objects, scaleFactor, minNeighbors, flags, minSize, maxSize);
     return FromRectVector(env, objects);
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value DetectMultiScaleAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat image = UnwrapMat(env, info[0]);
     double scaleFactor = OptDouble(info, 1, 1.1);
     int minNeighbors = OptInt(info, 2, 3);
@@ -97,7 +97,7 @@ class CascadeClassifierWrap : public Napi::ObjectWrap<CascadeClassifierWrap> {
           return objects;
         },
         [](Napi::Env e, std::vector<cv::Rect>&& r) { return FromRectVector(e, r); });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
@@ -121,7 +121,7 @@ class HogDescriptorWrap : public Napi::ObjectWrap<HogDescriptorWrap> {
   explicit HogDescriptorWrap(const Napi::CallbackInfo& info)
       : Napi::ObjectWrap<HogDescriptorWrap>(info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (info.Length() >= 4) {
       hog_ = cv::HOGDescriptor(
           ToSize(env, info[0]),
@@ -130,7 +130,7 @@ class HogDescriptorWrap : public Napi::ObjectWrap<HogDescriptorWrap> {
           ToSize(env, info[3]),
           OptInt(info, 4, 9));
     }
-    TAYRA_CATCH_VOID(env)
+    TAYRACV_CATCH_VOID(env)
   }
 
  private:
@@ -146,19 +146,19 @@ class HogDescriptorWrap : public Napi::ObjectWrap<HogDescriptorWrap> {
 
   Napi::Value SetSVMDetector(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     if (IsMat(env, info[0])) {
       hog_.setSVMDetector(UnwrapMat(env, info[0]));
     } else {
       hog_.setSVMDetector(ToFloatVector(env, info[0]));
     }
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value DetectMultiScale(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat img = UnwrapMat(env, info[0]);
     double hitThreshold = OptDouble(info, 1, 0.0);
     cv::Size winStride = OptSize(info, 2, cv::Size());
@@ -172,12 +172,12 @@ class HogDescriptorWrap : public Napi::ObjectWrap<HogDescriptorWrap> {
                           padding, scale, groupThreshold, useMeanshiftGrouping);
     return MakeTuple(
         env, {FromRectVector(env, foundLocations), FromDoubleVector(env, foundWeights)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Compute(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat img = UnwrapMat(env, info[0]);
     cv::Size winStride = OptSize(info, 1, cv::Size());
     cv::Size padding = OptSize(info, 2, cv::Size());
@@ -186,7 +186,7 @@ class HogDescriptorWrap : public Napi::ObjectWrap<HogDescriptorWrap> {
     std::vector<float> descriptors;
     hog_.compute(img, descriptors, winStride, padding, locations);
     return FromFloatVector(env, descriptors);
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
@@ -216,42 +216,42 @@ class QRCodeDetectorWrap : public Napi::ObjectWrap<QRCodeDetectorWrap> {
 
   Napi::Value Detect(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat img = UnwrapMat(env, info[0]);
     cv::Mat points;
     bool ok = qr_.detect(img, points);
     return MakeTuple(env, {Napi::Boolean::New(env, ok),
                            points.empty() ? env.Null() : WrapMat(env, points)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Decode(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat img = UnwrapMat(env, info[0]);
     cv::Mat points = UnwrapMat(env, info[1]);
     cv::Mat straight;
     std::string text = qr_.decode(img, points, straight);
     return MakeTuple(env, {Napi::String::New(env, text),
                            straight.empty() ? env.Null() : WrapMat(env, straight)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value DetectAndDecode(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat img = UnwrapMat(env, info[0]);
     cv::Mat points, straight;
     std::string text = qr_.detectAndDecode(img, points, straight);
     return MakeTuple(env, {Napi::String::New(env, text),
                            points.empty() ? env.Null() : WrapMat(env, points),
                            straight.empty() ? env.Null() : WrapMat(env, straight)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value DetectAndDecodeAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat img = UnwrapMat(env, info[0]);
     struct Out {
       std::string text;
@@ -271,23 +271,23 @@ class QRCodeDetectorWrap : public Napi::ObjectWrap<QRCodeDetectorWrap> {
                                out.points.empty() ? e.Null() : WrapMat(e, out.points),
                                out.straight.empty() ? e.Null() : WrapMat(e, out.straight)});
         });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value DetectMulti(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat img = UnwrapMat(env, info[0]);
     cv::Mat points;
     bool ok = qr_.detectMulti(img, points);
     return MakeTuple(env, {Napi::Boolean::New(env, ok),
                            points.empty() ? env.Null() : WrapMat(env, points)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value DetectAndDecodeMulti(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat img = UnwrapMat(env, info[0]);
     std::vector<std::string> decoded;
     cv::Mat points;
@@ -296,7 +296,7 @@ class QRCodeDetectorWrap : public Napi::ObjectWrap<QRCodeDetectorWrap> {
     return MakeTuple(env, {Napi::Boolean::New(env, ok), FromStringVector(env, decoded),
                            points.empty() ? env.Null() : WrapMat(env, points),
                            FromMatVector(env, straight)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
@@ -319,14 +319,14 @@ class ArucoDictionaryWrap : public Napi::ObjectWrap<ArucoDictionaryWrap> {
  private:
   Napi::Value GenerateImageMarker(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     int id = info[0].As<Napi::Number>().Int32Value();
     int sidePixels = info[1].As<Napi::Number>().Int32Value();
     int borderBits = OptInt(info, 2, 1);
     cv::Mat img;
     dict.generateImageMarker(id, sidePixels, img, borderBits);
     return WrapMat(env, img);
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
@@ -357,7 +357,7 @@ class ArucoDetectorWrap : public Napi::ObjectWrap<ArucoDetectorWrap> {
   explicit ArucoDetectorWrap(const Napi::CallbackInfo& info)
       : Napi::ObjectWrap<ArucoDetectorWrap>(info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::aruco::Dictionary dict =
         HasArg(info, 0)
             ? UnwrapClass<ArucoDictionaryWrap>(env, info[0], "ArucoDictionary")->dict
@@ -368,7 +368,7 @@ class ArucoDetectorWrap : public Napi::ObjectWrap<ArucoDetectorWrap> {
                   ->params
             : cv::aruco::DetectorParameters();
     detector_ = cv::aruco::ArucoDetector(dict, params);
-    TAYRA_CATCH_VOID(env)
+    TAYRACV_CATCH_VOID(env)
   }
 
  private:
@@ -376,7 +376,7 @@ class ArucoDetectorWrap : public Napi::ObjectWrap<ArucoDetectorWrap> {
 
   Napi::Value DetectMarkers(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat image = UnwrapMat(env, info[0]);
     std::vector<std::vector<cv::Point2f>> corners, rejected;
     cv::Mat ids;
@@ -384,12 +384,12 @@ class ArucoDetectorWrap : public Napi::ObjectWrap<ArucoDetectorWrap> {
     return MakeTuple(env, {FromPoint2fVector2D(env, corners),
                            ids.empty() ? env.Null() : WrapMat(env, ids),
                            FromPoint2fVector2D(env, rejected)});
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value DetectMarkersAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat image = UnwrapMat(env, info[0]);
     auto detector = detector_;
     struct Out {
@@ -409,35 +409,35 @@ class ArucoDetectorWrap : public Napi::ObjectWrap<ArucoDetectorWrap> {
                                out.ids.empty() ? e.Null() : WrapMat(e, out.ids),
                                FromPoint2fVector2D(e, out.rejected)});
         });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
 Napi::Value GroupRectanglesSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   auto rects = ToRectVector(env, info[0]);
   int groupThreshold = info[1].As<Napi::Number>().Int32Value();
   double eps = OptDouble(info, 2, 0.2);
   std::vector<int> weights;
   cv::groupRectangles(rects, weights, groupThreshold, eps);
   return MakeTuple(env, {FromRectVector(env, rects), FromIntVector(env, weights)});
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value GetPredefinedDictionarySync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   int dictId = info[0].As<Napi::Number>().Int32Value();
   return WrapWith<ArucoDictionaryWrap>(env, "ArucoDictionary", [&](ArucoDictionaryWrap* w) {
     w->dict = cv::aruco::getPredefinedDictionary(dictId);
   });
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value GenerateImageMarkerSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   auto* dictWrap = UnwrapClass<ArucoDictionaryWrap>(env, info[0], "ArucoDictionary");
   int id = info[1].As<Napi::Number>().Int32Value();
   int sidePixels = info[2].As<Napi::Number>().Int32Value();
@@ -445,19 +445,19 @@ Napi::Value GenerateImageMarkerSync(const Napi::CallbackInfo& info) {
   cv::Mat img;
   cv::aruco::generateImageMarker(dictWrap->dict, id, sidePixels, img, borderBits);
   return WrapMat(env, img);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value DrawDetectedMarkersSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat& image = UnwrapMatRef(env, info[0]);
   auto corners = ToPoint2fVector2D(env, info[1]);
   cv::Mat ids = OptMat(info, 2);
   cv::Scalar borderColor = OptScalar(info, 3, cv::Scalar(0, 255, 0));
   cv::aruco::drawDetectedMarkers(image, corners, ids, borderColor);
   return info[0];
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -497,4 +497,4 @@ void RegisterObjdetectOps(Napi::Env env, Napi::Object exports) {
   exports.Set("aruco", aruco);
 }
 
-}  // namespace tayra
+}  // namespace tayracv

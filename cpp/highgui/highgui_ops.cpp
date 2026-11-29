@@ -3,17 +3,17 @@
 #include "common/cv_error.hpp"
 #include "common/instance_data.hpp"
 #include "common/type_convert.hpp"
-#ifdef TAYRA_HAS_HIGHGUI
+#ifdef TAYRACV_HAS_HIGHGUI
 #include <opencv2/highgui.hpp>
 #endif
 #include <memory>
 #include <string>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
-#ifdef TAYRA_HAS_HIGHGUI
+#ifdef TAYRACV_HAS_HIGHGUI
 
 struct CallbackState final : public EnvResource {
   Napi::Env env{nullptr};
@@ -75,113 +75,113 @@ void OnTrackbarBridge(int pos, void* userdata) {
 
 Napi::Value NamedWindowSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::namedWindow(info[0].As<Napi::String>().Utf8Value(),
                   OptInt(info, 1, cv::WINDOW_AUTOSIZE));
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ImshowSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::imshow(info[0].As<Napi::String>().Utf8Value(), UnwrapMat(env, info[1]));
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value WaitKeySync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return Napi::Number::New(env, cv::waitKey(OptInt(info, 0, 0)));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value WaitKeyExSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return Napi::Number::New(env, cv::waitKeyEx(OptInt(info, 0, 0)));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value PollKeySync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return Napi::Number::New(env, cv::pollKey());
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value DestroyWindowSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string win = info[0].As<Napi::String>().Utf8Value();
   EraseCallback(env, "hg:mouse:" + win);
   EraseCallbacksWithPrefix(env, "hg:tb:" + win + "::");
   cv::destroyWindow(win);
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value DestroyAllWindowsSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   EraseCallbacksWithPrefix(env, "hg:");
   cv::destroyAllWindows();
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value MoveWindowSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::moveWindow(info[0].As<Napi::String>().Utf8Value(),
                  info[1].As<Napi::Number>().Int32Value(),
                  info[2].As<Napi::Number>().Int32Value());
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ResizeWindowSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::resizeWindow(info[0].As<Napi::String>().Utf8Value(),
                    info[1].As<Napi::Number>().Int32Value(),
                    info[2].As<Napi::Number>().Int32Value());
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SetWindowTitleSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::setWindowTitle(info[0].As<Napi::String>().Utf8Value(),
                      info[1].As<Napi::String>().Utf8Value());
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value GetWindowPropertySync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return Napi::Number::New(
       env, cv::getWindowProperty(info[0].As<Napi::String>().Utf8Value(),
                                  info[1].As<Napi::Number>().Int32Value()));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SetWindowPropertySync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::setWindowProperty(info[0].As<Napi::String>().Utf8Value(),
                         info[1].As<Napi::Number>().Int32Value(),
                         info[2].As<Napi::Number>().DoubleValue());
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value CreateTrackbarSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string trackbar = info[0].As<Napi::String>().Utf8Value();
   std::string win = info[1].As<Napi::String>().Utf8Value();
   int value = info[2].As<Napi::Number>().Int32Value();
@@ -196,31 +196,31 @@ Napi::Value CreateTrackbarSync(const Napi::CallbackInfo& info) {
   cv::createTrackbar(trackbar, win, nullptr, count, raw ? OnTrackbarBridge : nullptr, raw);
   cv::setTrackbarPos(trackbar, win, value);
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value GetTrackbarPosSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return Napi::Number::New(
       env, cv::getTrackbarPos(info[0].As<Napi::String>().Utf8Value(),
                               info[1].As<Napi::String>().Utf8Value()));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SetTrackbarPosSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::setTrackbarPos(info[0].As<Napi::String>().Utf8Value(),
                      info[1].As<Napi::String>().Utf8Value(),
                      info[2].As<Napi::Number>().Int32Value());
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SetMouseCallbackSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::string win = info[0].As<Napi::String>().Utf8Value();
   std::string key = "hg:mouse:" + win;
   if (HasArg(info, 1) && info[1].IsFunction()) {
@@ -231,12 +231,12 @@ Napi::Value SetMouseCallbackSync(const Napi::CallbackInfo& info) {
     cv::setMouseCallback(win, nullptr, nullptr);
   }
   return env.Undefined();
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value SelectROISync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   if (info.Length() >= 2 && info[0].IsString()) {
     cv::Rect r = cv::selectROI(info[0].As<Napi::String>().Utf8Value(),
                                UnwrapMat(env, info[1]),
@@ -248,7 +248,7 @@ Napi::Value SelectROISync(const Napi::CallbackInfo& info) {
                              OptBool(info, 1, true),
                              OptBool(info, 2, false));
   return FromRect(env, r);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 #else
@@ -256,7 +256,7 @@ Napi::Value SelectROISync(const Napi::CallbackInfo& info) {
 Napi::Value HeadlessDisabled(const Napi::CallbackInfo& info) {
   Napi::Error::New(
       info.Env(),
-      "highgui is disabled in headless tayra builds (rebuild without TAYRA_HEADLESS=1)")
+      "highgui is disabled in headless tayra-cv builds (rebuild without TAYRACV_HEADLESS=1)")
       .ThrowAsJavaScriptException();
   return info.Env().Undefined();
 }
@@ -266,7 +266,7 @@ Napi::Value HeadlessDisabled(const Napi::CallbackInfo& info) {
 }  // namespace
 
 void RegisterHighguiOps(Napi::Env env, Napi::Object exports) {
-#ifdef TAYRA_HAS_HIGHGUI
+#ifdef TAYRACV_HAS_HIGHGUI
   exports.Set("hasHighgui", Napi::Boolean::New(env, true));
   exports.Set("namedWindow", Napi::Function::New(env, NamedWindowSync));
   exports.Set("imshow", Napi::Function::New(env, ImshowSync));
@@ -299,4 +299,4 @@ void RegisterHighguiOps(Napi::Env env, Napi::Object exports) {
 #endif
 }
 
-}  // namespace tayra
+}  // namespace tayracv

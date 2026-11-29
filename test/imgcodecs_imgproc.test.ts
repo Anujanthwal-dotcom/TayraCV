@@ -26,8 +26,8 @@ import cv, {
 
 describe('Imgcodecs and Imgproc operations (strict Python parity)', () => {
   it('encodes, decodes, writes, reads, and returns null on missing files', async () => {
-    expect(cv.imread('/tmp/definitely-missing-tayra-file-12345.png')).toBeNull();
-    expect(await cv.imreadAsync('/tmp/definitely-missing-tayra-file-12345.png')).toBeNull();
+    expect(cv.imread('/tmp/definitely-missing-tayracv-file-12345.png')).toBeNull();
+    expect(await cv.imreadAsync('/tmp/definitely-missing-tayracv-file-12345.png')).toBeNull();
     expect(cv.imdecode(Buffer.from([1, 2, 3, 4]))).toBeNull();
 
     const img = Mat.zeros(32, 48, CV_8UC3);
@@ -54,7 +54,7 @@ describe('Imgcodecs and Imgproc operations (strict Python parity)', () => {
     expect(okWebp).toBe(true);
     expect(webpBuf.length).toBeGreaterThan(20);
 
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayra-test-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tayracv-test-'));
     try {
       const filePath = path.join(tmpDir, 'sample.png');
       expect(await cv.imwriteAsync(filePath, img)).toBe(true);

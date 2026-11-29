@@ -18,10 +18,10 @@
 #include "video/video_ops.hpp"
 #include "videoio/videoio_ops.hpp"
 
-namespace tayra {
+namespace tayracv {
 
 Napi::Object InitAddon(Napi::Env env, Napi::Object exports) {
-  auto* instanceData = new TayraInstanceData();
+  auto* instanceData = new TayraCVInstanceData();
   Napi::Function matCtor = MatWrap::Init(env);
   instanceData->matCtor = Napi::Persistent(matCtor);
   env.SetInstanceData(instanceData);
@@ -50,10 +50,10 @@ Napi::Object InitAddon(Napi::Env env, Napi::Object exports) {
   return exports;
 }
 
-}  // namespace tayra
+}  // namespace tayracv
 
 static Napi::Object Init(Napi::Env env, Napi::Object exports) {
-  return tayra::InitAddon(env, exports);
+  return tayracv::InitAddon(env, exports);
 }
 
-NODE_API_MODULE(tayra, Init)
+NODE_API_MODULE(tayra_cv, Init)

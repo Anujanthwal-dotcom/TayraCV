@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace tayra {
+namespace tayracv {
 
 namespace {
 
@@ -51,7 +51,7 @@ class NetWrap : public Napi::ObjectWrap<NetWrap> {
 
   Napi::Value SetInput(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     cv::Mat blob = UnwrapMat(env, info[0]);
     std::string name = OptString(info, 1, "");
     double scalefactor = OptDouble(info, 2, 1.0);
@@ -59,12 +59,12 @@ class NetWrap : public Napi::ObjectWrap<NetWrap> {
     std::lock_guard<std::mutex> lock(state_->mtx);
     state_->net.setInput(blob, name, scalefactor, mean);
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Forward(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     if (HasArg(info, 0) && info[0].IsArray()) {
       auto names = ToStringVector(env, info[0]);
@@ -74,12 +74,12 @@ class NetWrap : public Napi::ObjectWrap<NetWrap> {
     }
     std::string outName = OptString(info, 0, "");
     return WrapMat(env, state_->net.forward(outName));
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value ForwardAsync(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     auto state = state_;
     if (HasArg(info, 0) && info[0].IsArray()) {
       auto names = ToStringVector(env, info[0]);
@@ -103,49 +103,49 @@ class NetWrap : public Napi::ObjectWrap<NetWrap> {
           return state->net.forward(outName);
         },
         [](Napi::Env e, cv::Mat&& out) { return WrapMat(e, out); });
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value GetLayerNames(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return FromStringVector(env, state_->net.getLayerNames());
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value GetUnconnectedOutLayers(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return FromIntVector(env, state_->net.getUnconnectedOutLayers());
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value GetUnconnectedOutLayersNames(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return FromStringVector(env, state_->net.getUnconnectedOutLayersNames());
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetPreferableBackend(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     state_->net.setPreferableBackend(info[0].As<Napi::Number>().Int32Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value SetPreferableTarget(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     state_->net.setPreferableTarget(info[0].As<Napi::Number>().Int32Value());
     return env.Undefined();
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 
   Napi::Value Empty(const Napi::CallbackInfo& info) {
@@ -155,10 +155,10 @@ class NetWrap : public Napi::ObjectWrap<NetWrap> {
 
   Napi::Value Dump(const Napi::CallbackInfo& info) {
     Napi::Env env = info.Env();
-    TAYRA_TRY
+    TAYRACV_TRY
     std::lock_guard<std::mutex> lock(state_->mtx);
     return Napi::String::New(env, state_->net.dump());
-    TAYRA_CATCH(env)
+    TAYRACV_CATCH(env)
   }
 };
 
@@ -181,7 +181,7 @@ std::vector<uchar> ExtractBufferBytes(Napi::Env env, Napi::Value val) {
 
 Napi::Value BlobFromImageSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   cv::Mat image = UnwrapMat(env, info[0]);
   double scalefactor = OptDouble(info, 1, 1.0);
   cv::Size size = OptSize(info, 2, cv::Size());
@@ -191,12 +191,12 @@ Napi::Value BlobFromImageSync(const Napi::CallbackInfo& info) {
   int ddepth = OptInt(info, 6, CV_32F);
   return WrapMat(env, cv::dnn::blobFromImage(image, scalefactor, size, mean, swapRB,
                                              crop, ddepth));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value BlobFromImagesSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   auto images = ToMatVector(env, info[0]);
   double scalefactor = OptDouble(info, 1, 1.0);
   cv::Size size = OptSize(info, 2, cv::Size());
@@ -206,12 +206,12 @@ Napi::Value BlobFromImagesSync(const Napi::CallbackInfo& info) {
   int ddepth = OptInt(info, 6, CV_32F);
   return WrapMat(env, cv::dnn::blobFromImages(images, scalefactor, size, mean, swapRB,
                                               crop, ddepth));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value NmsBoxesSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   std::vector<cv::Rect2d> bboxes;
   Napi::Array arr = info[0].As<Napi::Array>();
   bboxes.reserve(arr.Length());
@@ -226,21 +226,21 @@ Napi::Value NmsBoxesSync(const Napi::CallbackInfo& info) {
   std::vector<int> indices;
   cv::dnn::NMSBoxes(bboxes, scores, scoreThreshold, nmsThreshold, indices, eta, topK);
   return FromIntVector(env, indices);
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ReadNetSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapNet(env, cv::dnn::readNet(info[0].As<Napi::String>().Utf8Value(),
                                        OptString(info, 1, ""),
                                        OptString(info, 2, "")));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ReadNetFromOnnxSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   if (info[0].IsString()) {
     return WrapNet(
         env, cv::dnn::readNetFromONNX(info[0].As<Napi::String>().Utf8Value()));
@@ -248,44 +248,44 @@ Napi::Value ReadNetFromOnnxSync(const Napi::CallbackInfo& info) {
   auto buf = ExtractBufferBytes(env, info[0]);
   return WrapNet(env, cv::dnn::readNetFromONNX(
                           reinterpret_cast<const char*>(buf.data()), buf.size()));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ReadNetFromTensorflowSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapNet(env, cv::dnn::readNetFromTensorflow(
                           info[0].As<Napi::String>().Utf8Value(),
                           OptString(info, 1, "")));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ReadNetFromCaffeSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapNet(env, cv::dnn::readNetFromCaffe(
                           info[0].As<Napi::String>().Utf8Value(),
                           OptString(info, 1, "")));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ReadNetFromDarknetSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapNet(env, cv::dnn::readNetFromDarknet(
                           info[0].As<Napi::String>().Utf8Value(),
                           OptString(info, 1, "")));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 Napi::Value ReadNetFromTorchSync(const Napi::CallbackInfo& info) {
   Napi::Env env = info.Env();
-  TAYRA_TRY
+  TAYRACV_TRY
   return WrapNet(env, cv::dnn::readNetFromTorch(
                           info[0].As<Napi::String>().Utf8Value(),
                           OptBool(info, 1, true),
                           OptBool(info, 2, true)));
-  TAYRA_CATCH(env)
+  TAYRACV_CATCH(env)
 }
 
 }  // namespace
@@ -309,4 +309,4 @@ void RegisterDnnOps(Napi::Env env, Napi::Object exports) {
   exports.Set("dnn", dnn);
 }
 
-}  // namespace tayra
+}  // namespace tayracv

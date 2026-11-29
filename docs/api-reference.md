@@ -105,7 +105,7 @@ using canvas = Mat.zeros(160, 240, CV_8UC3);
 canvas
   .rectangle([30, 30, 80, 60], [200, 220, 240], FILLED)
   .circle([170, 90], 30, [0, 255, 128], FILLED)
-  .putText('Tayra', [20, 145], FONT_HERSHEY_SIMPLEX, 0.7, [255, 255, 255], 2, LINE_AA);
+  .putText('TayraCV', [20, 145], FONT_HERSHEY_SIMPLEX, 0.7, [255, 255, 255], 2, LINE_AA);
 
 using gray = await cv.cvtColorAsync(canvas, COLOR_BGR2GRAY);
 using blurred = await cv.GaussianBlurAsync(gray, [5, 5], 1.4);

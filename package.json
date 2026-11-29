@@ -8,11 +8,11 @@
   "author": "Anujanthwal-dotcom",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Anujanthwal-dotcom/Tayra.git"
+    "url": "git+https://github.com/Anujanthwal-dotcom/TayraCV.git"
   },
-  "homepage": "https://github.com/Anujanthwal-dotcom/Tayra",
+  "homepage": "https://github.com/Anujanthwal-dotcom/TayraCV",
   "bugs": {
-    "url": "https://github.com/Anujanthwal-dotcom/Tayra/issues"
+    "url": "https://github.com/Anujanthwal-dotcom/TayraCV/issues"
   },
   "keywords": [
     "opencv",

@@ -5,7 +5,7 @@
 #include "common/type_convert.hpp"
 #include <string>
 
-namespace tayra {
+namespace tayracv {
 
 inline bool HasArg(const Napi::CallbackInfo& info, size_t idx) {
   return info.Length() > idx && !info[idx].IsUndefined() && !info[idx].IsNull();
@@ -69,4 +69,4 @@ inline cv::TermCriteria OptTermCriteria(const Napi::CallbackInfo& info,
   return HasArg(info, idx) ? ToTermCriteria(info.Env(), info[idx]) : fallback;
 }
 
-}  // namespace tayra
+}  // namespace tayracv
