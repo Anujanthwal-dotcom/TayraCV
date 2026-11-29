@@ -1,0 +1,8 @@
+node_modules/
+build/
+dist/
+prebuilds/
+.opencv/
+*.tar.gz
+*.log
+SHA256SUMS.txt

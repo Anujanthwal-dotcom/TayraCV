@@ -1,0 +1,68 @@
+{
+  "name": "tayra",
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.23.0",
+  "description": "Node.js / TypeScript OpenCV 4 bindings powered by N-API and self-contained static OpenCV 4.10.0 builds",
+  "type": "module",
+  "license": "MIT",
+  "author": "Anujanthwal-dotcom",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anujanthwal-dotcom/Tayra.git"
+  },
+  "homepage": "https://github.com/Anujanthwal-dotcom/Tayra",
+  "bugs": {
+    "url": "https://github.com/Anujanthwal-dotcom/Tayra/issues"
+  },
+  "keywords": [
+    "opencv",
+    "opencv4",
+    "napi",
+    "node-addon-api",
+    "computer-vision",
+    "image-processing",
+    "typescript"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "cpp",
+    "CMakeLists.txt",
+    "scripts/install.mjs",
+    "scripts/build-opencv.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "install": "node scripts/install.mjs",
+    "build:opencv": "node scripts/build-opencv.mjs",
+    "build:native": "node scripts/build-opencv.mjs && cmake-js compile",
+    "build": "pnpm run build:native && tsup",
+    "prebuild": "node scripts/prebuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "cmake-js": "^7.3.1",
+    "node-addon-api": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.4"
+  }
+}

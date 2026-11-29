@@ -1,0 +1,160 @@
+name: Release & Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to npm and create release (only when running manually)'
+        type: boolean
+        default: false
+
+jobs:
+  prebuild:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+            arch: x64
+            variant: ''
+            headless: '1'
+            gui: '0'
+            osx_arch: ''
+            cmake_js_flags: ''
+          - os: ubuntu-24.04
+            platform: linux
+            arch: x64
+            variant: '-gui'
+            headless: '0'
+            gui: '1'
+            osx_arch: ''
+            cmake_js_flags: ''
+          - os: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+            variant: ''
+            headless: '1'
+            gui: '0'
+            osx_arch: ''
+            cmake_js_flags: ''
+          - os: macos-15
+            platform: darwin
+            arch: arm64
+            variant: ''
+            headless: '0'
+            gui: '0'
+            osx_arch: arm64
+            cmake_js_flags: ''
+          - os: macos-15
+            platform: darwin
+            arch: x64
+            variant: ''
+            headless: '0'
+            gui: '0'
+            osx_arch: x86_64
+            cmake_js_flags: '--arch x64 --CDCMAKE_OSX_ARCHITECTURES=x86_64'
+          - os: windows-2022
+            platform: win32
+            arch: x64
+            variant: ''
+            headless: '0'
+            gui: '0'
+            osx_arch: ''
+            cmake_js_flags: ''
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          architecture: ${{ matrix.arch }}
+          cache: 'pnpm'
+
+      - name: Cache static OpenCV 4.10.0 install
+        uses: actions/cache@v4
+        with:
+          path: .opencv/install
+          key: opencv-4.10.0-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.variant }}-${{ hashFiles('scripts/build-opencv.mjs') }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Build OpenCV, native addon, and TS bundle
+        env:
+          TAYRA_PREBUILD_PLATFORM: ${{ matrix.platform }}
+          TAYRA_PREBUILD_ARCH: ${{ matrix.arch }}
+          TAYRA_HEADLESS: ${{ matrix.headless }}
+          TAYRA_GUI: ${{ matrix.gui }}
+          CMAKE_OSX_ARCHITECTURES: ${{ matrix.osx_arch }}
+        run: |
+          pnpm run build:opencv
+          pnpm exec cmake-js compile ${{ matrix.cmake_js_flags }}
+          pnpm exec tsup
+          node scripts/prebuild.mjs --pack
+
+      - name: Run typecheck & tests
+        run: |
+          pnpm typecheck
+          pnpm test
+
+      - name: Upload prebuild tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: prebuild-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.variant }}
+          path: tayra-v*-napi-v8-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.variant }}.tar.gz
+
+  release-and-publish:
+    needs: prebuild
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish == true
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'pnpm'
+
+      - name: Download prebuild tarballs
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd artifacts
+          sha256sum tayra-v*.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/tayra-v*.tar.gz
+            artifacts/SHA256SUMS.txt
+
+      - name: Build TypeScript dist bundle for npm publish
+        run: |
+          pnpm install --frozen-lockfile || pnpm install
+          pnpm exec tsup
+
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: pnpm publish --no-git-checks --provenance --access public
