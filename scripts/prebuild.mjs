@@ -37,7 +37,18 @@ function verifyStaticOpenCVLinkage(nodeBinary) {
     console.log(`[tayra:prebuild] Verified zero libopencv_*/libprotobuf/libdc1394 shared dependencies (ldd)`);
   } else if (platform === 'darwin') {
     const out = execFileSync('otool', ['-L', nodeBinary], { encoding: 'utf8' });
-    if (/libopencv_|libprotobuf|libOrbbecSDK|@loader_path|@rpath/i.test(out)) {
+    const selfName = path.basename(nodeBinary);
+    const deps = out
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.trim().replace(/\s+\(compatibility version.*\)$/, ''))
+      .filter((dep) => dep && dep !== `@rpath/${selfName}` && dep !== selfName);
+    const bad = deps.filter((dep) =>
+      /libopencv_|libprotobuf|libOrbbecSDK|@loader_path|@rpath|\/opt\/homebrew\/|\/usr\/local\//i.test(
+        dep
+      )
+    );
+    if (bad.length > 0) {
       throw new Error(`Unexpected dynamic library linkage detected in ${nodeBinary}:\n${out}`);
     }
     console.log(`[tayra:prebuild] Verified zero unexpected dylib dependencies (otool -L)`);
