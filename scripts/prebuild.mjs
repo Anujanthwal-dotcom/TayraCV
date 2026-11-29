@@ -37,10 +37,10 @@ function verifyStaticOpenCVLinkage(nodeBinary) {
     console.log(`[tayra:prebuild] Verified zero libopencv_*/libprotobuf/libdc1394 shared dependencies (ldd)`);
   } else if (platform === 'darwin') {
     const out = execFileSync('otool', ['-L', nodeBinary], { encoding: 'utf8' });
-    if (/libopencv_|libprotobuf/i.test(out)) {
-      throw new Error(`Dynamic OpenCV/protobuf linkage detected in ${nodeBinary}:\n${out}`);
+    if (/libopencv_|libprotobuf|libOrbbecSDK|@loader_path|@rpath/i.test(out)) {
+      throw new Error(`Unexpected dynamic library linkage detected in ${nodeBinary}:\n${out}`);
     }
-    console.log(`[tayra:prebuild] Verified zero libopencv_*/libprotobuf shared dependencies (otool -L)`);
+    console.log(`[tayra:prebuild] Verified zero unexpected dylib dependencies (otool -L)`);
   } else {
     console.log(`[tayra:prebuild] Skipping ldd/otool check on ${platform}`);
   }
@@ -59,8 +59,9 @@ function main() {
 
   if (process.argv.includes('--pack')) {
     const tarballName = `tayra-v${pkg.version}-napi-v8-${platform}-${arch}${variant}.tar.gz`;
-    const tarballPath = path.join(rootDir, tarballName);
-    execFileSync('tar', ['-czf', tarballPath, '-C', prebuildDir, 'tayra.node'], {
+    const relPrebuildDir = path.relative(rootDir, prebuildDir);
+    execFileSync('tar', ['-czf', tarballName, '-C', relPrebuildDir, 'tayra.node'], {
+      cwd: rootDir,
       stdio: 'inherit',
     });
     console.log(`[tayra:prebuild] Created release archive ${tarballName}`);

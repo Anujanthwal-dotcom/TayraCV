@@ -12,6 +12,8 @@ if(NOT DEFINED TAYRA_OPENCV_DIR OR "${TAYRA_OPENCV_DIR}" STREQUAL "")
   set(TAYRA_OPENCV_DIR "${CMAKE_CURRENT_SOURCE_DIR}/.opencv/install")
 endif()
 
+set(OpenCV_STATIC ON)
+
 find_package(OpenCV REQUIRED
   COMPONENTS core flann imgproc imgcodecs videoio features2d calib3d objdetect photo video ml stitching dnn
   OPTIONAL_COMPONENTS highgui
@@ -69,7 +71,11 @@ if(OpenCV_highgui_FOUND)
 endif()
 
 if(MSVC)
+  target_compile_definitions(${PROJECT_NAME} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
   target_compile_options(${PROJECT_NAME} PRIVATE /EHsc /bigobj)
+  set_target_properties(${PROJECT_NAME} PROPERTIES
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+  )
 else()
   target_compile_options(${PROJECT_NAME} PRIVATE -fexceptions -Wall -Wextra -Wno-unused-parameter)
 endif()

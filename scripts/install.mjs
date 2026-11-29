@@ -98,7 +98,10 @@ async function tryDownloadPrebuild() {
       }
       console.log(`[tayra:install] Verified SHA-256 for ${filename}`);
 
-      execFileSync('tar', ['-xzf', tmpTar, '-C', prebuildDir], { stdio: 'inherit' });
+      execFileSync('tar', ['-xzf', path.basename(tmpTar)], {
+        cwd: prebuildDir,
+        stdio: 'inherit',
+      });
       fs.rmSync(tmpTar, { force: true });
       return fs.existsSync(prebuildNode);
     } catch (err) {

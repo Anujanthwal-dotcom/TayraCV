@@ -85,25 +85,38 @@ jobs:
           key: opencv-4.10.0-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.variant }}-${{ hashFiles('scripts/build-opencv.mjs') }}
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile || pnpm install
+        run: pnpm install --frozen-lockfile --cpu=current,${{ matrix.arch }} || pnpm install --cpu=current,${{ matrix.arch }}
 
-      - name: Build OpenCV, native addon, and TS bundle
+      - name: Build static OpenCV
         env:
           TAYRA_PREBUILD_PLATFORM: ${{ matrix.platform }}
           TAYRA_PREBUILD_ARCH: ${{ matrix.arch }}
           TAYRA_HEADLESS: ${{ matrix.headless }}
           TAYRA_GUI: ${{ matrix.gui }}
           CMAKE_OSX_ARCHITECTURES: ${{ matrix.osx_arch }}
-        run: |
-          pnpm run build:opencv
-          pnpm exec cmake-js compile ${{ matrix.cmake_js_flags }}
-          pnpm exec tsup
-          node scripts/prebuild.mjs --pack
+        run: pnpm run build:opencv
 
-      - name: Run typecheck & tests
-        run: |
-          pnpm typecheck
-          pnpm test
+      - name: Compile native addon
+        env:
+          CMAKE_OSX_ARCHITECTURES: ${{ matrix.osx_arch }}
+        run: pnpm exec cmake-js compile ${{ matrix.cmake_js_flags }}
+
+      - name: Build TypeScript bundle
+        run: pnpm exec tsup
+
+      - name: Package & verify prebuild archive
+        env:
+          TAYRA_PREBUILD_PLATFORM: ${{ matrix.platform }}
+          TAYRA_PREBUILD_ARCH: ${{ matrix.arch }}
+          TAYRA_HEADLESS: ${{ matrix.headless }}
+          TAYRA_GUI: ${{ matrix.gui }}
+        run: node scripts/prebuild.mjs --pack
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run tests
+        run: pnpm test
 
       - name: Upload prebuild tarball
         uses: actions/upload-artifact@v7

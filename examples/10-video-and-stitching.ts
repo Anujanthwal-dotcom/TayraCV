@@ -37,7 +37,7 @@ try {
   assert.equal(ok1, true);
   assert.ok(frame1 !== null);
 
-  const templ = frame1.roi([10, 20, 16, 16]).clone();
+  const templ = frame1.roi([6, 16, 24, 24]).clone();
   const [ok2, frame2] = await cap.readAsync();
   assert.equal(ok2, true);
   assert.ok(frame2 !== null);
@@ -45,7 +45,7 @@ try {
   const scoreMap = await cv.matchTemplateAsync(frame2, templ, TM_CCOEFF_NORMED);
   const [, maxVal, , maxLoc] = scoreMap.minMaxLoc();
   assert.ok(maxVal > 0.9);
-  assert.ok(Math.abs(maxLoc.x - 22) <= 2);
+  assert.ok(Math.abs(maxLoc.x - 18) <= 2);
 
   [frame1, templ, frame2, scoreMap].forEach((m) => m.release());
   cap.release();

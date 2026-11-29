@@ -188,10 +188,11 @@ describe('Imgcodecs and Imgproc operations (strict Python parity)', () => {
     const hist = await cv.calcHistAsync([binary], [0], null, [16], [0, 256]);
     expect(hist.rows).toBe(16);
 
-    const templ = binary.roi([15, 15, 10, 10]).clone();
+    const templ = binary.roi([10, 10, 16, 16]).clone();
     const match = await cv.matchTemplateAsync(binary, templ, TM_CCOEFF_NORMED);
-    const [, maxVal] = match.minMaxLoc();
+    const [, maxVal, , maxLoc] = match.minMaxLoc();
     expect(maxVal).toBeGreaterThan(0.95);
+    expect(maxLoc).toEqual({ x: 10, y: 10 });
 
     [binary, canvas, eq, hist, templ, match].forEach((m) => m.release());
   });
